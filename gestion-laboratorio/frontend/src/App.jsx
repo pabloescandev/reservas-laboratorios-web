@@ -6,11 +6,11 @@ import { AdminEquiposPage } from './pages/AdminEquiposPage';
 import { AdminHorariosPage } from './pages/AdminHorariosPage';
 import { AdminReservasPage } from './pages/AdminReservasPage';
 import { IncidenciasPage } from './pages/IncidenciasPage';
+import { LaboratoriosCatalogoPage } from './pages/LaboratoriosCatalogoPage';
 import { AdminIncidenciasPage } from './pages/AdmiIncidenciasPage';
-import { CatalogoLaboratorios } from './components/laboratorio/CatalogoLaboratorios';
 
 export function App() {
-  return <CatalogoLaboratorios/>;
+  return <LaboratoriosCatalogoPage/>;
 }
 
 export default App;
