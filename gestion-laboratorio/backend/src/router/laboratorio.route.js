@@ -1,6 +1,7 @@
 const express = require("express");
 const laboratorioController = require("../controllers/laboratorio.controller");
-const { verificarToken } = require("../middlewares/auth.middleware");
+const { verificarToken,autorizarRoles } = require("../middlewares/auth.middleware");
+
 
 const router = express.Router();
 

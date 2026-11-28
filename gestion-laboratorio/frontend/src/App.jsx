@@ -7,9 +7,10 @@ import { AdminHorariosPage } from './pages/AdminHorariosPage';
 import { AdminReservasPage } from './pages/AdminReservasPage';
 import { IncidenciasPage } from './pages/IncidenciasPage';
 import { AdminIncidenciasPage } from './pages/AdmiIncidenciasPage';
+import { LoginPage } from './pages/LoginPage';
 
 export function App() {
-  return <AdminIncidenciasPage/>;
+  return <LoginPage/>;
 }
 
 export default App;
