@@ -1,4 +1,5 @@
 import './MainLayout.css';
+import { useNavigate } from 'react-router';
 
 const OPCIONES_POR_ROL = {
     Administrador: [
@@ -12,12 +13,24 @@ const OPCIONES_POR_ROL = {
     Docente: ['Reserva de laboratorio', 'Reporte de incidencia',],
 };
 
+const RUTAS = {
+    'Gestión de usuarios': '/admin/usuarios',
+    'Gestión de laboratorios': '/admin/laboratorios',
+};
+
 export function MainLayout({
     rol = 'Administrador',
     nombreUsuario = 'Lucas Mancinelli',
     children,
 }) {
     const opciones = OPCIONES_POR_ROL[rol] || [];
+    const navigate = useNavigate();
+
+
+    function cerrarSesion() {
+        localStorage.clear();
+        navigate('/');
+    }
 
     return (
         <div className="pantalla-principal">
@@ -27,7 +40,12 @@ export function MainLayout({
 
                 <nav className="menu-navegacion">
                     {opciones.map((opcion) => (
-                        <button key={opcion} type="button" className="opcion-menu">
+                        <button
+                            key={opcion}
+                            type="button"
+                            className="opcion-menu"
+                            onClick={() => RUTAS[opcion] && navigate(RUTAS[opcion])}
+                        >
                             {opcion}
                         </button>
                     ))}
@@ -44,7 +62,7 @@ export function MainLayout({
                         <span>{nombreUsuario}</span>
                     </div>
 
-                    <button type="button" className="boton-salir">
+                    <button type="button" className="boton-salir" onClick={cerrarSesion}>
                         Cerrar sesión
                     </button>
                 </header>

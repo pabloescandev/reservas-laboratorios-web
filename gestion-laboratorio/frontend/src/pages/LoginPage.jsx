@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import './LoginPage.css';
+import { useNavigate } from 'react-router';
 
 export function LoginPage() {
     const [mensaje, setMensaje] = useState('');
     const [cargando, setCargando] = useState(false);
+    const navigate = useNavigate();
 
     async function handleLogin(e) {
         e.preventDefault();
@@ -29,7 +31,7 @@ export function LoginPage() {
 
             localStorage.setItem('token', respuesta.token);
             localStorage.setItem('usuario', JSON.stringify(respuesta.usuario));
-            setMensaje(`Bienvenido, ${respuesta.usuario.usu_nombres} (rol ${respuesta.usuario.usu_rol})`);
+            navigate('/inicio');
         } catch (err) {
             console.error(err);
             setMensaje('No se pudo conectar con el servidor');
