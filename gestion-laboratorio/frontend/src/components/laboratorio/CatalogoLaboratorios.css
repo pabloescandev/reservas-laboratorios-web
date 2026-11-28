@@ -1,0 +1,36 @@
+.catalogo-laboratorios {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  padding: 1.5rem;
+}
+
+.tarjeta-laboratorio {
+  background-color: #ffffff;
+  border: 1px solid #d9dfe6;
+  border-radius: 10px;
+  padding: 1.25rem;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tarjeta-laboratorio h3 {
+  margin: 0.25rem 0;
+  font-size: 1.1rem;
+  color: #0f172a;
+}
+
+.tarjeta-laboratorio p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #475569;
+}
+
+@media (max-width: 600px) {
+  .catalogo-laboratorios {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+  }
+}

@@ -7,10 +7,10 @@ import { AdminHorariosPage } from './pages/AdminHorariosPage';
 import { AdminReservasPage } from './pages/AdminReservasPage';
 import { IncidenciasPage } from './pages/IncidenciasPage';
 import { AdminIncidenciasPage } from './pages/AdmiIncidenciasPage';
-import { TarjetaLaboratorio } from './components/laboratorio/TarjetaLaboratorio';
+import { CatalogoLaboratorios } from './components/laboratorio/CatalogoLaboratorios';
 
 export function App() {
-  return <TarjetaLaboratorio/>;
+  return <CatalogoLaboratorios/>;
 }
 
 export default App;
