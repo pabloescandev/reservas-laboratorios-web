@@ -77,6 +77,8 @@ async function crearLaboratorio({
     });
 }
 
+
+
 module.exports = {
     listarLaboratorios,
     obtenerLaboratorioPorId,

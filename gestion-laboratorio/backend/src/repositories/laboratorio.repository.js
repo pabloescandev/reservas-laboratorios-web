@@ -50,9 +50,35 @@ async function create(nombre, ubicacion, aforo, softwareInstalado = null, fotoUr
     };
 }
 
+async function update(id, { nombre, ubicacion, aforo, softwareInstalado, fotoUrl, estado,}) {
+    const sql = `
+        UPDATE LAB_LABORATORIOS
+        SET lab_nombre = ?, lab_ubicacion = ?, lab_aforo = ?, lab_software_instalado = ?,
+            lab_foto_url = ?, lab_estado = ?
+        WHERE lab_id = ?
+    `;
+
+    const result = await run(sql, [
+        nombre,
+        ubicacion,
+        aforo,
+        softwareInstalado,
+        fotoUrl,
+        estado,
+        id,
+    ]);
+
+    if (!result || result.changes === 0) {
+        return null;
+    }
+
+    return await findById(id);
+}
+
 module.exports = {
     findAll,
     findById,
     findByNombre,
     create,
+    update,
 };
