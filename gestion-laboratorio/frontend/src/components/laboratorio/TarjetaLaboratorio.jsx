@@ -1,12 +1,14 @@
 import { useNavigate } from 'react-router';
 import './TarjetaLaboratorio.css';
 
+
 const ETIQUETAS_ESTADO = {
   D: 'Disponible',
   M: 'Mantenimiento',
 };
 
-const RUTAS_RESERVA_POR_ROL = {
+const RUTAS_POR_ROL = {
+  A: '/admin/laboratorios',
   D: '/docente/reservas',
   E: '/estudiante/reservas',
 };
@@ -17,7 +19,7 @@ export function TarjetaLaboratorio({ laboratorio }) {
   if (!laboratorio) return null;
 
   const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
-  const rutaDestino = RUTAS_RESERVA_POR_ROL[usuario?.usu_rol];
+  const rutaDestino = RUTAS_POR_ROL[usuario?.usu_rol];
   const esClicable = Boolean(rutaDestino);
   const estadoTexto = ETIQUETAS_ESTADO[laboratorio.lab_estado] || laboratorio.lab_estado;
 
