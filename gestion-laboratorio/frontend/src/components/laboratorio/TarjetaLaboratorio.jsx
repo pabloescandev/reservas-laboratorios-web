@@ -6,30 +6,36 @@ const ETIQUETAS_ESTADO = {
   M: 'Mantenimiento',
 };
 
+const RUTAS_RESERVA_POR_ROL = {
+  D: '/docente/reservas',
+  E: '/estudiante/reservas',
+};
+
 export function TarjetaLaboratorio({ laboratorio }) {
   const navigate = useNavigate();
 
   if (!laboratorio) return null;
 
   const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
-  const esDocente = usuario?.usu_rol === 'D';
+  const rutaDestino = RUTAS_RESERVA_POR_ROL[usuario?.usu_rol];
+  const esClicable = Boolean(rutaDestino);
   const estadoTexto = ETIQUETAS_ESTADO[laboratorio.lab_estado] || laboratorio.lab_estado;
 
   function handleClick() {
-    if (!esDocente) return;
-    navigate('/docente/reservas', {
+    if (!rutaDestino) return;
+    navigate(rutaDestino, {
       state: { labIdSeleccionado: laboratorio.lab_id },
     });
   }
 
   return (
     <article
-      className={`tarjeta-laboratorio ${esDocente ? 'tarjeta-docente-clicable' : ''}`}
+      className={`tarjeta-laboratorio ${esClicable ? 'tarjeta-clicable' : ''}`}
       onClick={handleClick}
-      role={esDocente ? 'button' : undefined}
-      tabIndex={esDocente ? 0 : undefined}
+      role={esClicable ? 'button' : undefined}
+      tabIndex={esClicable ? 0 : undefined}
       onKeyDown={(e) => {
-        if (esDocente && (e.key === 'Enter' || e.key === ' ')) {
+        if (esClicable && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
           handleClick();
         }

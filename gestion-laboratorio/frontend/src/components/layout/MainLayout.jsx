@@ -19,7 +19,7 @@ const OPCIONES_POR_ROL = {
         { texto: 'Gestión de reservas', ruta: '/admin/reservas' },
     ],
     Estudiante: [
-        { texto: 'Reserva de equipo', ruta: '/estudiante/reservas' },
+        { texto: 'Reserva de puesto/equipo', ruta: '/estudiante/reservas' },
         { texto: 'Reporte de incidencia', ruta: '/incidencias' },
     ],
     Docente: [

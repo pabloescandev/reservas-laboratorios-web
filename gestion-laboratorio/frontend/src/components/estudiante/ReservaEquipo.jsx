@@ -11,9 +11,9 @@ function fechaLocalHoy() {
     return `${hoy.getFullYear()}-${mes}-${dia}`;
 }
 
-export function ReservaEquipo() {
+export function ReservaEquipo({ laboratorioInicialId = '' }) {
     const [laboratorios, setLaboratorios] = useState([]);
-    const [labId, setLabId] = useState('');
+    const [labId, setLabId] = useState(laboratorioInicialId ? String(laboratorioInicialId) : '');
     const [equipos, setEquipos] = useState([]);
     const [fecha, setFecha] = useState('');
     const [franjas, setFranjas] = useState([]);
@@ -60,6 +60,14 @@ export function ReservaEquipo() {
     const equiposDisponibles = equipos.filter(
         (equipo) => equipo.equ_estado === 'O' && !(franjaElegida?.equiposReservados || []).includes(equipo.equ_id)
     );
+
+    useEffect(() => {
+        if (!laboratorioInicialId || laboratorios.length === 0) return;
+        const lab = laboratorios.find((l) => String(l.lab_id) === String(laboratorioInicialId));
+        if (lab && lab.lab_estado !== 'M') {
+            setLabId(String(lab.lab_id));
+        }
+    }, [laboratorioInicialId, laboratorios]);
 
     async function handleReservar(e) {
         e.preventDefault();
