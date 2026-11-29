@@ -15,7 +15,7 @@ const OPCIONES_POR_ROL = {
         { texto: 'Gestión de usuarios', ruta: '/admin/usuarios' },
         { texto: 'Gestión de laboratorios', ruta: '/admin/laboratorios' },
         { texto: 'Gestión de equipos', ruta: '/admin/equipos' },
-        { texto: 'Gestión de horarios', ruta: '/admin/horarios'},
+        { texto: 'Gestión de horarios', ruta: '/admin/horarios' },
         { texto: 'Gestión de reservas', ruta: '/admin/reservas' },
     ],
     Estudiante: [
@@ -32,10 +32,13 @@ export function MainLayout({ rol, nombreUsuario, children }) {
     const opciones = OPCIONES_POR_ROL[rol] || [];
     const navigate = useNavigate();
 
-
     function cerrarSesion() {
         localStorage.clear();
         navigate('/');
+    }
+
+    function manejarClickLaboratorios() {
+        navigate('/inicio');
     }
 
     return (
@@ -45,12 +48,22 @@ export function MainLayout({ rol, nombreUsuario, children }) {
                 <h1 className="titulo-sistema">Gestión de laboratorios</h1>
 
                 <nav className="menu-navegacion">
+                    <button
+                        type="button"
+                        className="opcion-menu opcion-laboratorios"
+                        onClick={manejarClickLaboratorios}
+                    >
+                        Laboratorios
+                    </button>
+
                     {opciones.map(({ texto, ruta }) => (
                         <button
                             key={texto}
                             type="button"
                             className="opcion-menu"
-                            onClick={() => {if (ruta) navigate(ruta);}}
+                            onClick={() => {
+                                if (ruta) navigate(ruta);
+                            }}
                         >
                             {texto}
                         </button>
