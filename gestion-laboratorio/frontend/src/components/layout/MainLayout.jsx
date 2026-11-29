@@ -1,28 +1,34 @@
 import './MainLayout.css';
 import { useNavigate } from 'react-router';
 
-const OPCIONES_POR_ROL = {
-    Administrador: [
-        'Gestión de usuarios',
-        'Gestión de laboratorios',
-        'Gestión de equipos',
-        'Gestión de horarios',
-        'Gestión de reservas',
-    ],
-    Estudiante: ['Reserva de equipo', 'Reporte de incidencia',],
-    Docente: ['Reserva de laboratorio', 'Reporte de incidencia',],
-};
-
 const RUTAS = {
     'Gestión de usuarios': '/admin/usuarios',
     'Gestión de laboratorios': '/admin/laboratorios',
+    'Gestión de equipos': '/admin/equipos',
+    'Gestión de reservas': '/admin/reservas',
+    'Reserva de laboratorio': '/docente/reservas',
+    'Reporte de incidencia': '/incidencias',
 };
 
-export function MainLayout({
-    rol = 'Administrador',
-    nombreUsuario = 'Lucas Mancinelli',
-    children,
-}) {
+const OPCIONES_POR_ROL = {
+    Administrador: [
+        { texto: 'Gestión de usuarios', ruta: '/admin/usuarios' },
+        { texto: 'Gestión de laboratorios', ruta: '/admin/laboratorios' },
+        { texto: 'Gestión de equipos', ruta: '/admin/equipos' },
+        { texto: 'Gestión de horarios', ruta: '/admin/horarios'},
+        { texto: 'Gestión de reservas', ruta: '/admin/reservas' },
+    ],
+    Estudiante: [
+        { texto: 'Reserva de equipo', ruta: '/estudiante/reservas' },
+        { texto: 'Reporte de incidencia', ruta: '/incidencias' },
+    ],
+    Docente: [
+        { texto: 'Reserva de laboratorio', ruta: '/docente/reservas' },
+        { texto: 'Reporte de incidencia', ruta: '/incidencias' },
+    ],
+};
+
+export function MainLayout({ rol, nombreUsuario, children }) {
     const opciones = OPCIONES_POR_ROL[rol] || [];
     const navigate = useNavigate();
 
@@ -39,14 +45,14 @@ export function MainLayout({
                 <h1 className="titulo-sistema">Gestión de laboratorios</h1>
 
                 <nav className="menu-navegacion">
-                    {opciones.map((opcion) => (
+                    {opciones.map(({ texto, ruta }) => (
                         <button
-                            key={opcion}
+                            key={texto}
                             type="button"
                             className="opcion-menu"
-                            onClick={() => RUTAS[opcion] && navigate(RUTAS[opcion])}
+                            onClick={() => {if (ruta) navigate(ruta);}}
                         >
-                            {opcion}
+                            {texto}
                         </button>
                     ))}
                 </nav>
