@@ -1,9 +1,9 @@
 import { MainLayout } from '../components/layout/MainLayout';
 import { CatalogoLaboratorios } from '../components/laboratorio/CatalogoLaboratorios';
 
-export function LaboratoriosCatalogoPage() {
+export function LaboratoriosCatalogoPage({ rol, nombreUsuario }) {
   return (
-    <MainLayout rol="Administrador" nombreUsuario="Lucas Mancinelli">
+    <MainLayout rol={rol} nombreUsuario={nombreUsuario}>
       <CatalogoLaboratorios />
     </MainLayout>
   );

@@ -1,16 +1,205 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router';
+import { LoginPage } from './pages/LoginPage';
+import { LaboratoriosCatalogoPage } from './pages/LaboratoriosCatalogoPage';
 import { AdminUsuariosPage } from './pages/AdminUsuariosPage';
-import { EstudianteReservasPage } from './pages/EstudianteReservasPage';
-import { DocenteReservasPage } from './pages/DocenteReservasPage';
 import { AdminLaboratoriosPage } from './pages/AdminLaboratoriosPage';
 import { AdminEquiposPage } from './pages/AdminEquiposPage';
-import { AdminHorariosPage } from './pages/AdminHorariosPage';
 import { AdminReservasPage } from './pages/AdminReservasPage';
+import { DocenteReservasPage } from './pages/DocenteReservasPage';
 import { IncidenciasPage } from './pages/IncidenciasPage';
-import { LaboratoriosCatalogoPage } from './pages/LaboratoriosCatalogoPage';
-import { AdminIncidenciasPage } from './pages/AdmiIncidenciasPage';
+import { EstudianteReservasPage } from './pages/EstudianteReservasPage';
+import { AdminHorariosPage } from './pages/AdminHorariosPage';
 
-export function App() {
-  return <LaboratoriosCatalogoPage/>;
+const ROLES = { A: 'Administrador', D: 'Docente', E: 'Estudiante' };
+
+function PaginaInicio() {
+  const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+  // Sin sesión, regresa al login
+  if (!usuario) return <Navigate to="/" replace />;
+
+  return (
+    <LaboratoriosCatalogoPage
+      rol={ROLES[usuario.usu_rol]}
+      nombreUsuario={`${usuario.usu_nombres} ${usuario.usu_apellidos}`}
+    />
+  );
+}
+
+function RutaAdmin({ children }) {
+  const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+  if (!usuario) return <Navigate to="/" replace />;
+  if (usuario.usu_rol !== 'A') return <Navigate to="/inicio" replace />;
+
+  return children;
+}
+
+function RutaDocente({ children }) {
+  const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+  if (!usuario) return <Navigate to="/" replace />;
+  if (usuario.usu_rol !== 'D') return <Navigate to="/inicio" replace />;
+
+  return children;
+}
+
+function RutaEstudiante({ children }) {
+  const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+  if (!usuario) return <Navigate to="/" replace />;
+  if (usuario.usu_rol !== 'E') return <Navigate to="/inicio" replace />;
+
+  return children;
+}
+
+function RutaIncidencias({ children }) {
+  const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+  if (!usuario) return <Navigate to="/" replace />;
+  if (!['D', 'E'].includes(usuario.usu_rol)) return <Navigate to="/inicio" replace />;
+
+  return children;
+}
+
+function PaginaUsuarios() {
+  const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+  return (
+    <AdminUsuariosPage
+      rol="Administrador"
+      nombreUsuario={`${usuario.usu_nombres} ${usuario.usu_apellidos}`}
+    />
+  );
+}
+
+function PaginaLaboratorios() {
+  const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+  return (
+    <AdminLaboratoriosPage
+      rol="Administrador"
+      nombreUsuario={`${usuario.usu_nombres} ${usuario.usu_apellidos}`}
+    />
+  );
+}
+
+function PaginaEquipos() {
+  const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+  return (
+    <AdminEquiposPage
+      rol="Administrador"
+      nombreUsuario={`${usuario.usu_nombres} ${usuario.usu_apellidos}`}
+    />
+  );
+}
+
+function PaginaHorarios() {
+  const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+  return (
+    <AdminHorariosPage
+      rol="Administrador"
+      nombreUsuario={`${usuario.usu_nombres} ${usuario.usu_apellidos}`}
+    />
+  );
+}
+
+function PaginaReservasEstudiante() {
+  const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+  return (
+    <EstudianteReservasPage
+      rol="Estudiante"
+      nombreUsuario={`${usuario.usu_nombres} ${usuario.usu_apellidos}`}
+    />
+  );
+}
+
+function PaginaReservas() {
+  const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+  return (
+    <AdminReservasPage
+      rol="Administrador"
+      nombreUsuario={`${usuario.usu_nombres} ${usuario.usu_apellidos}`}
+    />
+  );
+}
+
+function PaginaReservasDocente() {
+  const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+  return (
+    <DocenteReservasPage
+      rol="Docente"
+      nombreUsuario={`${usuario.usu_nombres} ${usuario.usu_apellidos}`}
+    />
+  );
+}
+
+function PaginaIncidencias() {
+  const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+  return (
+    <IncidenciasPage
+      rol={usuario.usu_rol === 'D' ? 'Docente' : 'Estudiante'}
+      nombreUsuario={`${usuario.usu_nombres} ${usuario.usu_apellidos}`}
+    />
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LoginPage />} />
+        <Route path="/inicio" element={<PaginaInicio />} />
+
+        <Route
+          path="/admin/usuarios"
+          element={<RutaAdmin><PaginaUsuarios /></RutaAdmin>}
+        />
+
+        <Route
+          path="/admin/laboratorios"
+          element={<RutaAdmin><PaginaLaboratorios /></RutaAdmin>}
+        />
+
+        <Route
+          path="/admin/equipos"
+          element={<RutaAdmin><PaginaEquipos /></RutaAdmin>}
+        />
+
+        <Route
+          path="/admin/reservas"
+          element={<RutaAdmin><PaginaReservas /></RutaAdmin>}
+        />
+
+        <Route
+          path="/admin/horarios"
+          element={<RutaAdmin><PaginaHorarios /></RutaAdmin>}
+        />
+
+        <Route
+          path="/docente/reservas"
+          element={<RutaDocente><PaginaReservasDocente /></RutaDocente>}
+        />
+
+        <Route
+          path="/incidencias"
+          element={<RutaIncidencias><PaginaIncidencias /></RutaIncidencias>}
+        />
+
+        <Route
+          path="/estudiante/reservas"
+          element={<RutaEstudiante><PaginaReservasEstudiante /></RutaEstudiante>}
+        />
+
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
 export default App;

@@ -1,23 +1,42 @@
 import './MainLayout.css';
+import { useNavigate } from 'react-router';
+
+const RUTAS = {
+    'Gestión de usuarios': '/admin/usuarios',
+    'Gestión de laboratorios': '/admin/laboratorios',
+    'Gestión de equipos': '/admin/equipos',
+    'Gestión de reservas': '/admin/reservas',
+    'Reserva de laboratorio': '/docente/reservas',
+    'Reporte de incidencia': '/incidencias',
+};
 
 const OPCIONES_POR_ROL = {
     Administrador: [
-        'Gestión de usuarios',
-        'Gestión de laboratorios',
-        'Gestión de equipos',
-        'Gestión de horarios',
-        'Gestión de reservas',
+        { texto: 'Gestión de usuarios', ruta: '/admin/usuarios' },
+        { texto: 'Gestión de laboratorios', ruta: '/admin/laboratorios' },
+        { texto: 'Gestión de equipos', ruta: '/admin/equipos' },
+        { texto: 'Gestión de horarios', ruta: '/admin/horarios'},
+        { texto: 'Gestión de reservas', ruta: '/admin/reservas' },
     ],
-    Estudiante: ['Reserva de equipo', 'Reporte de incidencia',],
-    Docente: ['Reserva de laboratorio', 'Reporte de incidencia',],
+    Estudiante: [
+        { texto: 'Reserva de equipo', ruta: '/estudiante/reservas' },
+        { texto: 'Reporte de incidencia', ruta: '/incidencias' },
+    ],
+    Docente: [
+        { texto: 'Reserva de laboratorio', ruta: '/docente/reservas' },
+        { texto: 'Reporte de incidencia', ruta: '/incidencias' },
+    ],
 };
 
-export function MainLayout({
-    rol = 'Administrador',
-    nombreUsuario = 'Lucas Mancinelli',
-    children,
-}) {
+export function MainLayout({ rol, nombreUsuario, children }) {
     const opciones = OPCIONES_POR_ROL[rol] || [];
+    const navigate = useNavigate();
+
+
+    function cerrarSesion() {
+        localStorage.clear();
+        navigate('/');
+    }
 
     return (
         <div className="pantalla-principal">
@@ -26,9 +45,14 @@ export function MainLayout({
                 <h1 className="titulo-sistema">Gestión de laboratorios</h1>
 
                 <nav className="menu-navegacion">
-                    {opciones.map((opcion) => (
-                        <button key={opcion} type="button" className="opcion-menu">
-                            {opcion}
+                    {opciones.map(({ texto, ruta }) => (
+                        <button
+                            key={texto}
+                            type="button"
+                            className="opcion-menu"
+                            onClick={() => {if (ruta) navigate(ruta);}}
+                        >
+                            {texto}
                         </button>
                     ))}
                 </nav>
@@ -44,7 +68,7 @@ export function MainLayout({
                         <span>{nombreUsuario}</span>
                     </div>
 
-                    <button type="button" className="boton-salir">
+                    <button type="button" className="boton-salir" onClick={cerrarSesion}>
                         Cerrar sesión
                     </button>
                 </header>
