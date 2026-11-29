@@ -24,11 +24,11 @@ const CLASES_ESTADO = {
     P: 'badge-estado estado-pendiente',
 };
 
-export function ReservaLaboratorio() {
+export function ReservaLaboratorio({ laboratorioInicialId = '' }) {
     const fechaMinimaHoy = fechaLocalHoy();
 
     const [laboratorios, setLaboratorios] = useState([]);
-    const [labId, setLabId] = useState('');
+    const [labId, setLabId] = useState(laboratorioInicialId ? String(laboratorioInicialId) : '');
     const [fecha, setFecha] = useState('');
     const [franjas, setFranjas] = useState([]);
     const [horId, setHorId] = useState('');
@@ -67,6 +67,14 @@ export function ReservaLaboratorio() {
             })
             .catch((err) => setError(err.message));
     }, [labId, fecha]);
+
+    useEffect(() => {
+        if (!laboratorioInicialId || laboratorios.length === 0) return;
+        const lab = laboratorios.find((l) => String(l.lab_id) === String(laboratorioInicialId));
+        if (lab && lab.lab_estado !== 'M') {
+            setLabId(String(lab.lab_id));
+        }
+    }, [laboratorioInicialId, laboratorios]);
 
     async function handleCrearReserva(e) {
         e.preventDefault();
