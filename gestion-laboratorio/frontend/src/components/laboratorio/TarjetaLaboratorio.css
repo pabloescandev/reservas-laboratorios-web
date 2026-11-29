@@ -1,0 +1,52 @@
+.tarjeta-laboratorio {
+  background-color: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tarjeta-laboratorio:hover {
+  border-color: #94a3b8;
+}
+
+.tarjeta-laboratorio h3 {
+  margin: 0.25rem 0;
+  font-size: 1.1rem;
+  color: #0f172a;
+}
+
+.tarjeta-laboratorio p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #475569;
+}
+
+.texto-detalles {
+  margin-top: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #e2e8f0;
+  color: #334155;
+}
+
+.imagen-laboratorio {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+
+.sin-imagen-laboratorio {
+  width: 100%;
+  height: 170px;
+  border-radius: 8px;
+  background-color: #f1f5f9;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+}
