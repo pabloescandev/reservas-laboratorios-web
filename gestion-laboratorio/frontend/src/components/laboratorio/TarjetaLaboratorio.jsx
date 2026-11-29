@@ -1,17 +1,19 @@
-const LABORATORIO_POR_DEFECTO = {
-  imagen: 'Imagen: laboratorio-general.jpg',
-  nombre: 'Laboratorio General',
-  capacidad: 'Capacidad: 25 estudiantes',
-  estado: 'Disponible',
+const ETIQUETAS_ESTADO = {
+  D: 'Disponible',
+  M: 'Mantenimiento',
 };
 
-export function TarjetaLaboratorio({ laboratorio = LABORATORIO_POR_DEFECTO }) {
+export function TarjetaLaboratorio({ laboratorio }) {
+  if (!laboratorio) return null;
+
+  const estadoTexto = ETIQUETAS_ESTADO[laboratorio.lab_estado] || laboratorio.lab_estado;
+
   return (
     <article className="tarjeta-laboratorio">
-      <p>{laboratorio.imagen}</p>
-      <h3>{laboratorio.nombre}</h3>
-      <p>{laboratorio.capacidad}</p>
-      <p>Estado: {laboratorio.estado}</p>
+      <p>Imagen: {laboratorio.lab_foto_url || 'Sin imagen'}</p>
+      <h3>{laboratorio.lab_nombre}</h3>
+      <p>Capacidad: {laboratorio.lab_aforo} estudiantes</p>
+      <p>Estado: {estadoTexto}</p>
     </article>
   );
 }
