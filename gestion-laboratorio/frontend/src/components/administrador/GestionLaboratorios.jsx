@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { listarLaboratorios, obtenerLaboratorio } from '../../services/laboratorioService';
+import { listarLaboratorios, obtenerLaboratorio, editarLaboratorio } from '../../services/laboratorioService';
 import './GestionLaboratorios.css';
 
 const ETIQUETAS_ESTADO = {
@@ -10,8 +10,9 @@ const ETIQUETAS_ESTADO = {
 export function GestionLaboratorios({ laboratorioInicialId = '' }) {
   const [laboratorios, setLaboratorios] = useState([]);
   const [error, setError] = useState('');
+  const [mensajeExito, setMensajeExito] = useState('');
+  const [guardando, setGuardando] = useState(false);
 
-  // Campos para buscar y editar
   const [idBusqueda, setIdBusqueda] = useState(
     laboratorioInicialId ? String(laboratorioInicialId) : ''
   );
@@ -34,6 +35,7 @@ export function GestionLaboratorios({ laboratorioInicialId = '' }) {
   const cargarLaboratorioEnFormulario = useCallback(async (id) => {
     if (!id) return;
     setError('');
+    setMensajeExito('');
     try {
       const lab = await obtenerLaboratorio(id);
       setIdBusqueda(String(lab.lab_id));
@@ -69,18 +71,70 @@ export function GestionLaboratorios({ laboratorioInicialId = '' }) {
     cargarLaboratorioEnFormulario(idBusqueda);
   }
 
-  function handleActualizarLaboratorio(e) {
+  async function handleActualizarLaboratorio(e) {
     e.preventDefault();
-    const datos = new FormData(e.target);
-    const labActualizado = Object.fromEntries(datos.entries());
-    console.log('Laboratorio actualizado:', labActualizado);
+    setError('');
+    setMensajeExito('');
+
+    const labIdNum = Number(idBusqueda);
+    if(!Number.isInteger(labIdNum) || labIdNum <= 0) {
+      setError('Ingresar un id válido del laboratorio a editar');
+      return;
+    }
+
+    const datosAztualizados = {
+      nombre : editarNombre.trim(),
+      aforo : Number(editarAforo),
+      ubicacion : editarUbicacion.trim(),
+      estado : editarEstado.trim(),
+      fotoUrl : editarUrlFoto.trim() || null,
+      softwareInstalado : editarSoftware || null,
+    };
+
+    setGuardando(true);
+
+    try{
+      const actualizado = await editarLaboratorio(labIdNum, datosAztualizados);
+
+      setIdBusqueda(String(actualizado.lab_id));
+      setEditarNombre(actualizado.lab_nombre || '');
+      setEditarAforo(actualizado.lab_aforo ?? '');
+      setEditarUbicacion(actualizado.lab_ubicacion || '');
+      setEditarEstado(actualizado.lab_estado || 'D');
+      setEditarUrlFoto(actualizado.lab_foto_url || '');
+      setEditarSoftware(actualizado.lab_software_instalado || '');
+
+      setMensajeExito(`Laboratorio #${actualizado.lab_id} actualizado correctamente.`);
+      cargarLaboratorios();
+    } catch (err) {
+      setError(err?.message || 'No se pudo actualizar el laboraotrio');
+    } finally {
+      setGuardando(false);
+    }
   }
 
-  function obtenerClaseEstado(estado) {
-    if (estado === 'D') return 'estado-lab lab-disponible';
-    if (estado === 'M') return 'estado-lab lab-mantenimiento';
+  function obtenerClaseEstado(estado){
+    if (estado == 'D') return 'estado-lab lab-disponible';
+    if (estado == 'M') return 'estado-lab lab-mantenimiento';
     return 'estado-lab lab-inactivo';
   }
+
+  useEffect(() => {
+    if (!mensajeExito) return;
+    const timer = setTimeout(() => {
+      setMensajeExito('');
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [mensajeExito]);
+
+  useEffect(() => {
+    if (!error) return;
+    const timer = setTimeout(() => {
+      setError('');
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [error]);
+
 
   return (
     <div className="contenedor-laboratorios">
@@ -89,6 +143,14 @@ export function GestionLaboratorios({ laboratorioInicialId = '' }) {
           {error}
         </p>
       )}
+
+      {
+        mensajeExito && (
+          <p className="mensaje-exito" role="status">
+            {mensajeExito}
+          </p>
+        )
+      }
 
       {/* 1. Tarjeta Registrar nuevo laboratorio */}
       <form className="tarjeta-lab" onSubmit={handleCrearLaboratorio}>
@@ -217,6 +279,7 @@ export function GestionLaboratorios({ laboratorioInicialId = '' }) {
             type="button"
             className="boton-secundario-lab"
             onClick={handleBuscarLaboratorio}
+            disabled={guardando}
           >
             Buscar laboratorio
           </button>
@@ -323,8 +386,9 @@ export function GestionLaboratorios({ laboratorioInicialId = '' }) {
         <button
           type="submit"
           className="boton-secundario-lab boton-derecha-lab"
+          disabled={guardando}
         >
-          Actualizar laboratorio
+          {guardando ? 'Guardando...' : 'Actualizar laboratorio'}
         </button>
       </form>
 

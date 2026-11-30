@@ -11,3 +11,10 @@ export function listarEquiposDeLaboratorio(labId) {
 export function listarLaboratorios() {
   return apiRequest("/laboratorios");
 }
+
+export function editarLaboratorio(labId, datos) {
+  return apiRequest(`/laboratorios/${labId}`, {
+    method: "PUT",
+    body: JSON.stringify(datos),
+  });
+}
