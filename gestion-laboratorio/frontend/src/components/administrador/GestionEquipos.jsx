@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { listarEquipos, obtenerEquipo, editarEquipo } from '../../services/equipoService';
+import { listarLaboratorios } from '../../services/laboratorioService';
 import './GestionEquipos.css';
 import './GestionEquipos.css';
 
@@ -10,12 +11,7 @@ const ETIQUETAS_ESTADO = {
 };
 
 export function GestionEquipos() {
-    // Laboratorios disponibles que vendrán desde la BD para llenar el <select> (FK)
-    const laboratoriosDisponibles = [
-        { id: 1, nombre: 'Lab. de Redes y Telemática' },
-        { id: 2, nombre: 'Lab. de Electrónica Digital' },
-        { id: 3, nombre: 'Lab. de Cómputo 1' },
-    ];
+    const [laboratoriosDisponibles, setLaboratoriosDisponibles] = useState([]);
 
     const [equipos, setEquipos] = useState([]);
     const [cargando, setCargando] = useState(false);
@@ -48,7 +44,7 @@ export function GestionEquipos() {
 
     function obtenerNombreLaboratorio(labId){
         const lab = laboratoriosDisponibles.find((item) => Number(item.id) === Number(labId));
-        return lab ? lab.nombre : `Lab #${labid}`;
+        return lab ? lab.nombre : `Lab #${labId}`;
     }
 
     function obtenerClaseEstado(estado) {
@@ -103,6 +99,28 @@ export function GestionEquipos() {
             setMensajeError(err.message || 'No se pudo actualizar el equipo');
         }
     }
+
+    function normalizarLaboratorio(lab) {
+        return {
+            id: lab.lab_id ?? lab.id,
+            nombre: lab.lab_nombre ?? lab.nombre ?? `Laboratorio #${lab.lab_id ?? lab.id}`,
+        };
+    }
+
+    async function cargarLaboratorios() {
+        try {
+            const data = await listarLaboratorios();
+            const lista = Array.isArray(data) ? data.map(normalizarLaboratorio) : [];
+            setLaboratoriosDisponibles(lista);
+        } catch (err) {
+            setMensajeError((prev) => prev || err.message || 'No se pudieron cargar los laboratorios');
+        }
+    }
+
+    useEffect(() => {
+        cargarEquipos();
+        cargarLaboratorios();
+    }, []);
 
     function handleCrearEquipo(e) {
         e.preventDefault();
