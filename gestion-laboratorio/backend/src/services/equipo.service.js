@@ -80,6 +80,42 @@ async function editarEquipo(id, datos) {
     return actualizado;
 }
 
+async function crearEquipo({
+    codigo,
+    tipo,
+    estado = 'O',
+    labId = null,
+}) {
+    const codigoLimpio = codigo != undefined ? String(codigo).trim : "";
+    const tipoLimpio = tipo != undefined ? String(tipo).trim : "";
+    const estadoLimpio = estado != undefined ? String(estado).trim : "O";
+    const labIdNum = Number(labId);
+
+    if (!codigoLimpio && !tipoLimpio) {
+        throw crearError("El codigo y el tipo son obligatorios", 400);
+    }
+
+    if (!ESTADOS_VALIDOS.includes(estadoLimpio)) {
+        throw crearError("Estado inválido. Valores permitidos: O, D, R", 400);
+    }
+
+    if (!Number.isInteger(labIdNum) || labIdNum <= 0) {
+        throw crearError("El id de laboratorio debe ser un entero positivo válido", 400);
+    }
+
+    const equipoExistente = await equiposRepository.findByCodigo(codigoNormalizado);
+    if (equipoExistente) {
+        throw crearError("Ya existe un equipo con ese código", 409);
+    }
+
+    return await laboratorioRepository.create({
+        equ_codigo : codigoLimpio,
+        equ_tipo : tipoLimpio,
+        equ_estado : estadoLimpio,
+        lad_id : labIdNum
+    });
+}
+
 module.exports = {
     listarEquipos,
     obtenerEquipoPorId,

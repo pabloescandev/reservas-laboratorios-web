@@ -38,9 +38,18 @@ async function update(id, { equ_codigo, equ_tipo, equ_estado, lab_id }) {
     return await run(sql, [equ_codigo, equ_tipo, equ_estado, lab_id, id]);
 }
 
+async function create({ equ_codigo, equ_tipo, equ_estado, lab_id }) {
+    const sql = `
+        INSERT INTO LAB_EQUIPOS (equ_codigo, equ_tipo, equ_estado, lab_id)
+        VALUES (?, ?, ?, ?)
+    `;
+    return await run(sql, [equ_codigo, equ_tipo, equ_estado, lab_id]);
+}
+
 module.exports = {
     findAll,
     findById,
     findByCodigo,
     update,
+    create,
 };
