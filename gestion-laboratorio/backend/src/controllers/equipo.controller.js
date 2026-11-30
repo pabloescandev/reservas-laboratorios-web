@@ -27,7 +27,18 @@ async function obtenerEquipoPorId(req, res) {
     }
 }
 
+async function editarEquipo(req, res) {
+    try{
+        const { id } = req.params;
+        const equipoActualizado = await equiposService.editarEquipo(id, req.body);
+        return res.status(200).json(equipoActualizado);
+    } catch (err){
+        return manejarError(res, err);
+    }
+}
+
 module.exports = {
     listarEquipos,
     obtenerEquipoPorId,
+    editarEquipo,
 }
