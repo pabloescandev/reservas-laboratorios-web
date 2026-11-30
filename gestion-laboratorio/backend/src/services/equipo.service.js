@@ -83,16 +83,20 @@ async function editarEquipo(id, datos) {
 async function crearEquipo({
     codigo,
     tipo,
-    estado = 'O',
+    estado = "O",
     labId = null,
 }) {
-    const codigoLimpio = codigo != undefined ? String(codigo).trim : "";
-    const tipoLimpio = tipo != undefined ? String(tipo).trim : "";
-    const estadoLimpio = estado != undefined ? String(estado).trim : "O";
+    const codigoLimpio = codigo !== undefined && codigo !== null ? String(codigo).trim() : "";
+    const tipoLimpio = tipo !== undefined && tipo !== null ? String(tipo).trim() : "";
+    const estadoLimpio = estado !== undefined && estado !== null ? String(estado).trim().toUpperCase() : "O";
     const labIdNum = Number(labId);
 
-    if (!codigoLimpio && !tipoLimpio) {
-        throw crearError("El codigo y el tipo son obligatorios", 400);
+    if (!codigoLimpio) {
+        throw crearError("El código del equipo es obligatorio", 400);
+    }
+
+    if (!tipoLimpio) {
+        throw crearError("El tipo de equipo es obligatorio", 400);
     }
 
     if (!ESTADOS_VALIDOS.includes(estadoLimpio)) {
@@ -103,16 +107,16 @@ async function crearEquipo({
         throw crearError("El id de laboratorio debe ser un entero positivo válido", 400);
     }
 
-    const equipoExistente = await equiposRepository.findByCodigo(codigoNormalizado);
+    const equipoExistente = await equiposRepository.findByCodigo(codigoLimpio);
     if (equipoExistente) {
         throw crearError("Ya existe un equipo con ese código", 409);
     }
 
-    return await laboratorioRepository.create({
-        equ_codigo : codigoLimpio,
-        equ_tipo : tipoLimpio,
-        equ_estado : estadoLimpio,
-        lad_id : labIdNum
+    return await equiposRepository.create({
+        equ_codigo: codigoLimpio,
+        equ_tipo: tipoLimpio,
+        equ_estado: estadoLimpio,
+        lab_id: labIdNum,
     });
 }
 
@@ -120,4 +124,5 @@ module.exports = {
     listarEquipos,
     obtenerEquipoPorId,
     editarEquipo,
+    crearEquipo,
 };

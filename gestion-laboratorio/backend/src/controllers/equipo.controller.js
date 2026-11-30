@@ -38,8 +38,24 @@ async function editarEquipo(req, res) {
     }
 }
 
+async function crearEquipo(req, res) {
+    try {
+        const body = req.body || {};
+        const equipo = await equiposService.crearEquipo({
+            codigo: body.codigo ?? body.equ_codigo,
+            tipo: body.tipo ?? body.equ_tipo,
+            estado: body.estado ?? body.equ_estado ?? "O",
+            labId: body.labId ?? body.lab_id,
+        });
+        return res.status(201).json(equipo);
+    } catch (err) {
+        return manejarError(res, err);
+    }
+}
+
 module.exports = {
     listarEquipos,
     obtenerEquipoPorId,
     editarEquipo,
+    crearEquipo
 }
