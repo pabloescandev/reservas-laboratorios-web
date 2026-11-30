@@ -18,3 +18,10 @@ export function editarLaboratorio(labId, datos) {
     body: JSON.stringify(datos),
   });
 }
+
+export function crearLaboratorio(datos) {
+  return apiRequest("/laboratorios", {
+    method: "POST",
+    body: JSON.stringify(datos),
+  });
+}

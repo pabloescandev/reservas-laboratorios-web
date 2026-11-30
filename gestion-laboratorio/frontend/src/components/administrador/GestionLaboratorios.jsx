@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { listarLaboratorios, obtenerLaboratorio, editarLaboratorio } from '../../services/laboratorioService';
+import { listarLaboratorios, obtenerLaboratorio, editarLaboratorio, crearLaboratorio } from '../../services/laboratorioService';
 import './GestionLaboratorios.css';
 
 const ETIQUETAS_ESTADO = {
@@ -60,13 +60,6 @@ export function GestionLaboratorios({ laboratorioInicialId = '' }) {
     }
   }, [laboratorioInicialId, cargarLaboratorioEnFormulario]);
 
-  function handleCrearLaboratorio(e) {
-    e.preventDefault();
-    const datos = new FormData(e.target);
-    const nuevoLab = Object.fromEntries(datos.entries());
-    console.log('Laboratorio listo para guardar en BD:', nuevoLab);
-  }
-
   function handleBuscarLaboratorio() {
     cargarLaboratorioEnFormulario(idBusqueda);
   }
@@ -108,6 +101,38 @@ export function GestionLaboratorios({ laboratorioInicialId = '' }) {
       cargarLaboratorios();
     } catch (err) {
       setError(err?.message || 'No se pudo actualizar el laboraotrio');
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  async function handleCrearLaboratorio(e) {
+    e.preventDefault();
+    setError('');
+    setMensajeExito('');
+
+    const form = e.currentTarget;
+    const datos = new FormData(form);
+    const raw = Object.fromEntries(datos.entries());
+
+    const nuevoLab = {
+      nombre : String(raw.nombre || '').trim(),
+      ubicacion: String(raw.ubicacion || '').trim(),
+      aforo: Number(raw.aforo),
+      estado: String(raw.estado || 'D').trim(),
+      fotoUrl: String(raw.urlFoto || '').trim() || null,
+      softwareInstalado: String(raw.softwareInstalado || '').trim() || null,
+    };
+
+    setGuardando(true);
+
+    try{
+      const creado = await crearLaboratorio(nuevoLab);
+      form.reset();
+      setMensajeExito(`Laboratorio "${creado.lab_nombre}" registrado correctamente.`);
+      cargarLaboratorios();
+    } catch (err) {
+      setError(err?.message || 'No se pudo registrar el laboratorio');
     } finally {
       setGuardando(false);
     }
@@ -248,8 +273,8 @@ export function GestionLaboratorios({ laboratorioInicialId = '' }) {
           />
         </div>
 
-        <button type="submit" className="boton-guardar-lab">
-          Registrar laboratorio
+        <button type="submit" className="boton-guardar-lab" disabled={guardando}>
+          {guardando? 'Registrando...' : 'Registrar laboratorio'}
         </button>
       </form>
 

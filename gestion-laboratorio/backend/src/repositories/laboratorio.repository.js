@@ -27,13 +27,14 @@ async function findByNombre(nombre) {
     return await get(sql, [nombreNormalizado]);
 }
 
-async function create(nombre, ubicacion, aforo, softwareInstalado = null, fotoUrl = null, estado = "D",) {
+async function create({nombre, ubicacion, aforo, softwareInstalado = null, fotoUrl = null, estado = "D",}) {
     const nombreLimpio = String(nombre).trim();
     const ubicacionLimpia = String(ubicacion).trim();
     const sql = `
         INSERT INTO LAB_LABORATORIOS (
-        lab_nombre, lab_ubicacion, lab_aforo, lab_software_instalado,
-        lab_foto_url, lab_estado)
+            lab_nombre, lab_ubicacion, lab_aforo, lab_software_instalado,
+            lab_foto_url, lab_estado
+        )
         VALUES (?, ?, ?, ?, ?, ?)
     `;
     const result = await run(sql, [nombreLimpio, ubicacionLimpia, aforo, softwareInstalado,
