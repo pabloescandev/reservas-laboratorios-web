@@ -9,6 +9,8 @@ import { DocenteReservasPage } from './pages/DocenteReservasPage';
 import { IncidenciasPage } from './pages/IncidenciasPage';
 import { EstudianteReservasPage } from './pages/EstudianteReservasPage';
 import { AdminHorariosPage } from './pages/AdminHorariosPage';
+import { AdminIncidenciasPage } from './pages/AdminIncidenciasPage';
+import { AdminReportesPage } from './pages/AdminReportesPage';
 
 const ROLES = { A: 'Administrador', D: 'Docente', E: 'Estudiante' };
 
@@ -67,6 +69,22 @@ function PaginaUsuarios() {
 
   return (
     <AdminUsuariosPage
+      rol="Administrador"
+      nombreUsuario={`${usuario.usu_nombres} ${usuario.usu_apellidos}`}
+    />
+  );
+}
+
+function PaginaReportes() {
+  const usuario = JSON.parse(localStorage.getItem('usuario'));
+  return <AdminReportesPage rol="Administrador" nombreUsuario={`${usuario.usu_nombres} ${usuario.usu_apellidos}`} />;
+}
+
+function PaginaIncidenciasAdmin() {
+  const usuario = JSON.parse(localStorage.getItem('usuario'));
+
+  return (
+    <AdminIncidenciasPage
       rol="Administrador"
       nombreUsuario={`${usuario.usu_nombres} ${usuario.usu_apellidos}`}
     />
@@ -196,6 +214,15 @@ function App() {
           path="/estudiante/reservas"
           element={<RutaEstudiante><PaginaReservasEstudiante /></RutaEstudiante>}
         />
+
+        <Route
+          path="/admin/incidencias"
+          element={<RutaAdmin><PaginaIncidenciasAdmin /></RutaAdmin>}
+        />
+
+        <Route path="/admin/reportes"
+         element={<RutaAdmin><PaginaReportes /></RutaAdmin>} 
+         />
 
       </Routes>
     </BrowserRouter>

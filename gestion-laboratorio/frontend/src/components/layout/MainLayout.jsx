@@ -1,5 +1,6 @@
 import './MainLayout.css';
 import { useNavigate } from 'react-router';
+import { Notificaciones } from './Notificaciones';
 
 const RUTAS = {
     'Gestión de usuarios': '/admin/usuarios',
@@ -17,6 +18,8 @@ const OPCIONES_POR_ROL = {
         { texto: 'Gestión de equipos', ruta: '/admin/equipos' },
         { texto: 'Gestión de horarios', ruta: '/admin/horarios' },
         { texto: 'Gestión de reservas', ruta: '/admin/reservas' },
+        { texto: 'Gestión de incidencias', ruta: '/admin/incidencias' },
+        { texto: 'Reportes', ruta: '/admin/reportes' },
     ],
     Estudiante: [
         { texto: 'Reserva de puesto/equipo', ruta: '/estudiante/reservas' },
@@ -77,7 +80,7 @@ export function MainLayout({ rol, nombreUsuario, children }) {
                     <span>{rol}</span>
 
                     <div className="perfil-usuario">
-                        <div className="avatar-usuario" />
+                        <Notificaciones />
                         <span>{nombreUsuario}</span>
                     </div>
 

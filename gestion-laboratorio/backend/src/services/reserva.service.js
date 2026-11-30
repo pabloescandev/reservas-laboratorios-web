@@ -1,5 +1,6 @@
 const reservaRepository = require("../repositories/reserva.repository");
 const laboratorioRepository = require("../repositories/laboratorio.repository");
+const notificacionRepository = require("../repositories/notificacion.repository");
 
 const ROL_ADMIN = "A";
 const ROL_DOCENTE = "D";
@@ -9,6 +10,21 @@ function crearError(message, status = 400) {
     const err = new Error(message);
     err.status = status;
     return err;
+}
+
+// Si falla el aviso, la reserva igual se guarda
+async function notificar(accion) {
+    try {
+        await accion();
+    } catch (err) {
+        console.error("No se pudo crear la notificación:", err.message);
+    }
+}
+
+async function nombreLaboratorio(horId) {
+    const horario = await reservaRepository.findHorarioConLaboratorio(horId);
+    const laboratorio = await laboratorioRepository.findById(horario.lab_id);
+    return laboratorio.lab_nombre;
 }
 
 function dosDigitos(numero) {
@@ -115,6 +131,12 @@ async function solicitarLaboratorio(usuario, { horId, fecha, asignatura, motivo 
         usuId: usuario.sub,
         horId,
     });
+    await notificar(async () => notificacionRepository.createParaAdmins({
+        tipo: "S",
+        mensaje: `Nueva solicitud de ${await nombreLaboratorio(horId)} para el ${fecha}`,
+        resId,
+    }));
+
     return await reservaRepository.findById(resId);
 }
 
@@ -231,6 +253,13 @@ async function responderSolicitud(usuario, resId, { decision, mensaje }) {
         mensaje: mensajeLimpio,
         revisorId: usuario.sub,
     });
+    await notificar(async () => notificacionRepository.create({
+        tipo: decision,
+        mensaje: `Tu solicitud de ${await nombreLaboratorio(reserva.hor_id)} para el ${reserva.res_fecha} fue ${decision === "A" ? "aprobada" : "rechazada"}`,
+        usuId: reserva.usu_id,
+        resId: reserva.res_id,
+    }));
+
     return await reservaRepository.findById(resId);
 }
 
