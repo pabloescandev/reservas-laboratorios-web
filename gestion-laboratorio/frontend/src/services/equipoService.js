@@ -18,3 +18,10 @@ export function editarEquipo(equipoId, datos) {
     body: JSON.stringify(datos),
   });
 }
+
+export function crearEquipo(datos) {
+  return apiRequest("/equipos", {
+    method: "POST",
+    body: JSON.stringify(datos),
+  });
+}

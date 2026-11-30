@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { listarEquipos, obtenerEquipo, editarEquipo } from '../../services/equipoService';
+import { listarEquipos, obtenerEquipo, editarEquipo, crearEquipo } from '../../services/equipoService';
 import { listarLaboratorios } from '../../services/laboratorioService';
 import './GestionEquipos.css';
 import './GestionEquipos.css';
@@ -10,9 +10,15 @@ const ETIQUETAS_ESTADO = {
     R: 'En reparación',
 };
 
+function normalizarLaboratorio(lab) {
+    return {
+        id: lab.lab_id ?? lab.id,
+        nombre: lab.lab_nombre ?? lab.nombre ?? `Laboratorio #${lab.lab_id ?? lab.id}`,
+    };
+}
+
 export function GestionEquipos() {
     const [laboratoriosDisponibles, setLaboratoriosDisponibles] = useState([]);
-
     const [equipos, setEquipos] = useState([]);
     const [cargando, setCargando] = useState(false);
     const [mensajeError, setMensajeError] = useState('');
@@ -36,10 +42,20 @@ export function GestionEquipos() {
         } finally {
             setCargando(false);
         }
-    }
+    }   
 
+    async function cargarLaboratorios() {
+        try {
+            const data = await listarEquipos();
+            const lista = Array.isArray(data) ? data.map(normalizarLaboratorio) : [];
+            setLaboratoriosDisponibles(lista);
+        } catch (err) {
+            setMensajeError(err.message || 'No se pudieron cargar los laboratorios')
+        }
+    }
     useEffect(() => {
         cargarEquipos();
+        cargarLaboratorios();
     }, []);
 
     function obtenerNombreLaboratorio(labId){
@@ -98,13 +114,6 @@ export function GestionEquipos() {
         } catch (err) {
             setMensajeError(err.message || 'No se pudo actualizar el equipo');
         }
-    }
-
-    function normalizarLaboratorio(lab) {
-        return {
-            id: lab.lab_id ?? lab.id,
-            nombre: lab.lab_nombre ?? lab.nombre ?? `Laboratorio #${lab.lab_id ?? lab.id}`,
-        };
     }
 
     async function cargarLaboratorios() {
