@@ -77,11 +77,82 @@ async function crearLaboratorio({
     });
 }
 
+async function editarLaboratorio(id, cambios = {}) {
+    const idNum = Number(id);
+    if (!Number.isInteger(idNum) || idNum <= 0) {
+        throw crearError("El id del laboratorio debe ser un número entero válido", 400);
+    }
 
+    const actual = await laboratorioRepository.findById(idNum);
+    if (!actual) {
+        throw crearError("Laboratorio no encontrado", 404);
+    }
+
+    const tieneNombre = cambios.nombre !== undefined;
+    const tieneUbicacion = cambios.ubicacion !== undefined;
+    const tieneAforo = cambios.aforo !== undefined;
+    const tieneSoftware = cambios.softwareInstalado !== undefined;
+    const tieneFoto = cambios.fotoUrl !== undefined;
+    const tieneEstado = cambios.estado !== undefined;
+
+    const nombreFinal = tieneNombre ? String(cambios.nombre || "").trim() : actual.lab_nombre;
+
+    const ubicacionFinal = tieneUbicacion ? String(cambios.ubicacion || "").trim() : actual.lab_ubicacion;
+
+    const aforoFinal = tieneAforo ? Number(cambios.aforo) : Number(actual.lab_aforo);
+
+    const estadoFinal = tieneEstado ? String(cambios.estado || "").trim() : actual.lab_estado;
+
+    if (!nombreFinal || !ubicacionFinal) {
+        throw crearError("Nombre y ubicación no pueden estar vacíos", 400);
+    }
+
+    if (!Number.isInteger(aforoFinal) || aforoFinal <= 0) {
+        throw crearError("El aforo debe ser un número entero mayor que 0", 400);
+    }
+
+    if (!ESTADOS_VALIDOS.includes(estadoFinal)) {
+        throw crearError("Estado inválido. Use D o M", 400);
+    }
+
+    if (nombreFinal.toLocaleLowerCase() !== String(actual.lab_nombre).toLocaleLowerCase()) {
+        const existente = await laboratorioRepository.findByNombre(nombreFinal);
+        if (existente && Number(existente.lab_id) !== idNum) {
+            throw crearError("Ya existe otro laboratorio con ese nombre", 409);
+        }
+    }
+
+    let softwareFinal = actual.lab_software_instalado;
+    if (tieneSoftware) {
+        softwareFinal = cambios.softwareInstalado !== null && String(cambios.softwareInstalado).trim() !== ""
+                ? String(cambios.softwareInstalado).trim() : null;
+    }
+
+    let fotoFinal = actual.lab_foto_url;
+    if (tieneFoto) {
+        fotoFinal = cambios.fotoUrl !== null && String(cambios.fotoUrl).trim() !== ""
+                ? String(cambios.fotoUrl).trim() : null;
+    }
+
+    const actualizado = await laboratorioRepository.update(idNum, {
+        nombre: nombreFinal,
+        ubicacion: ubicacionFinal,
+        aforo: aforoFinal,
+        softwareInstalado: softwareFinal,
+        fotoUrl: fotoFinal,
+        estado: estadoFinal,
+    });
+
+    if (!actualizado) {
+        throw crearError("No se pudo actualizar el laboratorio", 500);
+    }
+    return actualizado;
+}
 
 module.exports = {
     listarLaboratorios,
     obtenerLaboratorioPorId,
     obtenerLaboratorioPorNombre,
     crearLaboratorio,
+    editarLaboratorio,
 };
