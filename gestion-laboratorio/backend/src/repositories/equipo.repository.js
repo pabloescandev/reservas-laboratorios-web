@@ -17,7 +17,30 @@ async function findById(id) {
     return await get(sql, [id]);
 }
 
+async function findByCodigo(codigo) {
+    const sql = `
+        SELECT equ_id, equ_codigo, equ_tipo, equ_estado, lab_id
+        FROM LAB_EQUIPOS
+        WHERE equ_codigo = ?
+    `;
+    return await get(sql, [codigo]);
+}
+
+async function update(id, { equ_codigo, equ_tipo, equ_estado, lab_id }) {
+    const sql = `
+        UPDATE LAB_EQUIPOS
+        SET equ_codigo = ?,
+            equ_tipo = ?,
+            equ_estado = ?,
+            lab_id = ?
+        WHERE equ_id = ?
+    `;
+    return await run(sql, [equ_codigo, equ_tipo, equ_estado, lab_id, id]);
+}
+
 module.exports = {
     findAll,
     findById,
-}
+    findByCodigo,
+    update,
+};

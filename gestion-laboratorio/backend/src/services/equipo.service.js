@@ -1,5 +1,7 @@
 const equiposRepository = require("../repositories/equipo.repository");
 
+const ESTADOS_VALIDOS = ["O", "D", "R"];
+
 function crearError(message, status = 400) {
     const err = new Error(message);
     err.status = status;
@@ -18,7 +20,58 @@ async function obtenerEquipoPorId(id) {
     return equipo;
 }
 
+async function editarEquipo(id, datos) {
+    const equipoActual = await obtenerEquipoPorId(id);
+
+    if (!datos || typeof datos !== "object") {
+        throw crearError("Debe enviar los datos a actualizar", 400);
+    }
+    const nuevoCodigo =
+        datos.equ_codigo !== undefined ? String(datos.equ_codigo).trim() : equipoActual.equ_codigo;
+
+    const nuevoTipo =
+        datos.equ_tipo !== undefined ? String(datos.equ_tipo).trim() : equipoActual.equ_tipo;
+
+    const nuevoEstado =
+        datos.equ_estado !== undefined ? String(datos.equ_estado).trim().toUpperCase() : equipoActual.equ_estado;
+
+    const nuevoLabId =
+        datos.lab_id !== undefined ? Number(datos.lab_id) : equipoActual.lab_id;
+
+    if (!nuevoCodigo) {
+        throw crearError("El código del equipo (equ_codigo) es obligatorio", 400);
+    }
+    if (!nuevoTipo) {
+        throw crearError("El tipo de equipo (equ_tipo) es obligatorio", 400);
+    }
+    if (!ESTADOS_VALIDOS.includes(nuevoEstado)) {
+        throw crearError("Estado inválido. Valores permitidos: O, D, R", 400);
+    }
+    if (!Number.isInteger(nuevoLabId) || nuevoLabId <= 0) {
+        throw crearError("El laboratorio (lab_id) debe ser un entero positivo válido", 400);
+    }
+
+    const equipoConCodigo = await equiposRepository.findByCodigo(nuevoCodigo);
+    if (equipoConCodigo && Number(equipoConCodigo.equ_id) !== Number(id)) {
+        throw crearError("Ya existe otro equipo con ese código", 409);
+    }
+
+    const actualizado = await equiposRepository.updateById(id, {
+        equ_codigo: nuevoCodigo,
+        equ_tipo: nuevoTipo,
+        equ_estado: nuevoEstado,
+        lab_id: nuevoLabId,
+    });
+
+    if (!actualizado) {
+       throw crearError("No se pudo actualizar el equipo", 500);
+    }
+
+    return actualizado;
+}
+
 module.exports = {
     listarEquipos,
     obtenerEquipoPorId,
-}
+    editarEquipo,
+};
