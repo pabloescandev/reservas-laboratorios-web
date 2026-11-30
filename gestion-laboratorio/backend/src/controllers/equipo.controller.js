@@ -10,7 +10,8 @@ function manejarError(res, err){
 
 async function listarEquipos(req, res) {
     try{
-        const equipos = await equiposService.listarEquipos();
+        const { labId } = req.query;
+        const equipos = await equiposService.listarEquipos({ labId });
         return res.status(200).json(equipos);
     } catch (err){
         return manejarError(res, err);

@@ -8,7 +8,17 @@ function crearError(message, status = 400) {
     return err;
 }
 
-async function listarEquipos() {
+async function listarEquipos(filtros = {}) {
+    const { labId } = filtros;
+
+    if (labId !== undefined && labId !== "") {
+        const parsedLabId = Number(labId);
+        if (!Number.isInteger(parsedLabId) || parsedLabId <= 0) {
+            throw crearError("El parámetro labId debe ser un entero positivo válido", 400);
+        }
+        return await equiposRepository.findAll({ labId: parsedLabId });
+    }
+
     return await equiposRepository.findAll();
 }
 
@@ -56,7 +66,7 @@ async function editarEquipo(id, datos) {
         throw crearError("Ya existe otro equipo con ese código", 409);
     }
 
-    const actualizado = await equiposRepository.updateById(id, {
+    const actualizado = await equiposRepository.update(id, {
         equ_codigo: nuevoCodigo,
         equ_tipo: nuevoTipo,
         equ_estado: nuevoEstado,

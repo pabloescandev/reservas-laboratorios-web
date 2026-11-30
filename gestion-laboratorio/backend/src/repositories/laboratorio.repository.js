@@ -9,12 +9,20 @@ async function findAll() {
 }
 
 async function findById(id) {
+    if (labId !== undefined && labId !== null) {
+        const sql = `
+            SELECT equ_id, equ_codigo, equ_tipo, equ_estado, lab_id
+            FROM LAB_EQUIPOS
+            WHERE lab_id = ?
+        `;
+        return await all(sql, [labId]);
+    }
+
     const sql = `
-        SELECT lab_id, lab_nombre, lab_ubicacion, lab_aforo, lab_software_instalado, lab_foto_url, lab_estado
-        FROM LAB_LABORATORIOS
-        WHERE lab_id = ?
+        SELECT equ_id, equ_codigo, equ_tipo, equ_estado, lab_id
+        FROM LAB_EQUIPOS
     `;
-    return await get(sql, [id]);
+    return await all(sql, []);
 }
 
 async function findByNombre(nombre) {
