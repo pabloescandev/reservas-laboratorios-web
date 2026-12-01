@@ -17,7 +17,6 @@ export function editarEquipo(equipoId, datos) {
     method: "PUT",
     body: JSON.stringify(datos),
   });
-<<<<<<< HEAD
 }
 
 export function crearEquipo(datos) {
@@ -25,6 +24,4 @@ export function crearEquipo(datos) {
     method: "POST",
     body: JSON.stringify(datos),
   });
-=======
->>>>>>> parent of 7dc9791 (Merge pull request #19 from pabloescandev/revert-18-rama-jj)
 }
