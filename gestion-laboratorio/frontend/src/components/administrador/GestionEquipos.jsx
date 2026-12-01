@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-import './GestionEquipos.css';
-=======
 import { useEffect, useState } from 'react';
 import { listarEquipos, obtenerEquipo, editarEquipo, crearEquipo } from '../../services/equipoService';
 import { listarLaboratorios } from '../../services/laboratorioService';
@@ -11,7 +8,6 @@ const ETIQUETAS_ESTADO = {
     D: 'Dañado',
     R: 'En reparación',
 };
->>>>>>> origin/primera_union
 
 function normalizarLaboratorio(lab) {
     return {
@@ -21,63 +17,6 @@ function normalizarLaboratorio(lab) {
 }
 
 export function GestionEquipos() {
-<<<<<<< HEAD
-    // Laboratorios disponibles que vendrán desde la BD para llenar el <select> (FK)
-    const laboratoriosDisponibles = [
-        { id: 1, nombre: 'Lab. de Redes y Telemática' },
-        { id: 2, nombre: 'Lab. de Electrónica Digital' },
-        { id: 3, nombre: 'Lab. de Cómputo 1' },
-    ];
-
-    // Datos de ejemplo 
-    const equiposEjemplo = [
-        {
-            id: '01',
-            codigo: 'EQ-PC01',
-            tipo: 'Computadora de escritorio',
-            estado: 'Nuevo',
-            laboratorio: 'Lab. de Redes y Telemática',
-        },
-        {
-            id: '02',
-            codigo: 'EQ-OSC04',
-            tipo: 'Osciloscopio digital',
-            estado: 'Operativo',
-            laboratorio: 'Lab. de Electrónica Digital',
-        },
-        {
-            id: '03',
-            codigo: 'EQ-RTR02',
-            tipo: 'Router Cisco 2900',
-            estado: 'En mantenimiento',
-            laboratorio: 'Lab. de Redes y Telemática',
-        },
-    ];
-
-    function handleCrearEquipo(e) {
-        e.preventDefault();
-        const datos = new FormData(e.target);
-        const nuevoEquipo = Object.fromEntries(datos.entries());
-        console.log('Equipo listo para guardar en BD:', nuevoEquipo);
-    }
-
-    function handleBuscarEquipo() {
-        // Aquí irá la consulta por ID del equipo
-    }
-
-    function handleActualizarEquipo(e) {
-        e.preventDefault();
-        const datos = new FormData(e.target);
-        const equipoActualizado = Object.fromEntries(datos.entries());
-        console.log('Equipo actualizado:', equipoActualizado);
-    }
-
-    function obtenerClaseEstado(estado) {
-        if (estado === 'Operativo') return 'estado-equipo equipo-nuevo';
-        if (estado === 'Dañado') return 'estado-equipo equipo-operativo';
-        if (estado === 'En operacion') return 'estado-equipo equipo-mantenimiento';
-        return 'estado-equipo equipo-danado';
-=======
     const [laboratoriosDisponibles, setLaboratoriosDisponibles] = useState([]);
     const [equipos, setEquipos] = useState([]);
     const [cargando, setCargando] = useState(false);
@@ -202,11 +141,13 @@ export function GestionEquipos() {
         } catch (err) {
             setMensajeError(err.message || 'No se pudo actualizar el equipo');
         }
->>>>>>> origin/primera_union
     }
 
     return (
         <div className="contenedor-equipos">
+            {mensajeError && <p className="mensaje-error">{mensajeError}</p>}
+            {mensajeExito && <p className="mensaje-exito">{mensajeExito}</p>}
+
             {/* 1. Tarjeta Registrar nuevo equipo */}
             <form className="tarjeta-equipo" onSubmit={handleCrearEquipo}>
                 <h2 className="titulo-equipo">Registrar nuevo equipo</h2>
@@ -218,7 +159,7 @@ export function GestionEquipos() {
                         </label>
                         <input
                             id="codigo-equipo"
-                            name="codigo"
+                            name="equ_codigo"
                             type="text"
                             className="caja-equipo"
                             minLength={3}
@@ -233,14 +174,14 @@ export function GestionEquipos() {
                         </label>
                         <select
                             id="estado-equipo"
-                            name="estado"
+                            name="equ_estado"
                             className="selector-equipo"
-                            defaultValue="Nuevo"
+                            defaultValue="O"
                             required
                         >
-                            <option value="Nuevo">Operativo</option>
-                            <option value="Operativo">Dañado</option>
-                            <option value="En mantenimiento">En reparación</option>
+                            <option value="O">Operativo</option>
+                            <option value="D">Dañado</option>
+                            <option value="R">En reparación</option>
                         </select>
                     </div>
                 </div>
@@ -251,7 +192,7 @@ export function GestionEquipos() {
                     </label>
                     <input
                         id="tipo-equipo"
-                        name="tipo"
+                        name="equ_tipo"
                         type="text"
                         className="caja-equipo"
                         minLength={3}
@@ -266,7 +207,7 @@ export function GestionEquipos() {
                     </label>
                     <select
                         id="lab-equipo"
-                        name="idLaboratorio"
+                        name="lab_id"
                         className="selector-equipo"
                         required
                     >
@@ -299,6 +240,8 @@ export function GestionEquipos() {
                             type="number"
                             min={1}
                             className="caja-equipo"
+                            value={idBusqueda}
+                            onChange={(e) => setIdBusqueda(e.target.value)}
                             required
                             placeholder="Ej. 1"
                         />
@@ -320,10 +263,14 @@ export function GestionEquipos() {
                         </label>
                         <input
                             id="editar-codigo-equipo"
-                            name="codigo"
+                            name="equ_codigo"
                             type="text"
                             className="caja-equipo"
                             minLength={3}
+                            value={formEdicion.equ_codigo}
+                            onChange={(e) =>
+                                setFormEdicion({ ...formEdicion, equ_codigo: e.target.value })
+                            }
                             required
                         />
                     </div>
@@ -334,14 +281,17 @@ export function GestionEquipos() {
                         </label>
                         <select
                             id="editar-estado-equipo"
-                            name="estado"
+                            name="equ_estado"
                             className="selector-equipo"
+                            value={formEdicion.equ_estado}
+                            onChange={(e) =>
+                                setFormEdicion({ ...formEdicion, equ_estado: e.target.value })
+                            }
                             required
                         >
-                            <option value="Operativo">Operativo</option>
-                            <option value="Dañado">Dañado</option>
-                            <option value="En mantenimiento">En reparación</option>
-                            
+                            <option value="O">Operativo</option>
+                            <option value="D">Dañado</option>
+                            <option value="R">En reparación</option>
                         </select>
                     </div>
                 </div>
@@ -352,10 +302,14 @@ export function GestionEquipos() {
                     </label>
                     <input
                         id="editar-tipo-equipo"
-                        name="tipo"
+                        name="equ_tipo"
                         type="text"
                         className="caja-equipo"
                         minLength={3}
+                        value={formEdicion.equ_tipo}
+                        onChange={(e) =>
+                            setFormEdicion({ ...formEdicion, equ_tipo: e.target.value })
+                        }
                         required
                     />
                 </div>
@@ -366,8 +320,12 @@ export function GestionEquipos() {
                     </label>
                     <select
                         id="editar-lab-equipo"
-                        name="idLaboratorio"
+                        name="lab_id"
                         className="selector-equipo"
+                        value={formEdicion.lab_id}
+                        onChange={(e) =>
+                            setFormEdicion({ ...formEdicion, lab_id: e.target.value })
+                        }
                         required
                     >
                         <option value="">Selecciona un laboratorio...</option>
@@ -416,34 +374,38 @@ export function GestionEquipos() {
                     </div>
                 </div>
 
-                <table className="tabla-equipos">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Código</th>
-                            <th>Tipo</th>
-                            <th>Laboratorio</th>
-                            <th>Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {equiposEjemplo.map((equipo) => (
-                            <tr key={equipo.id}>
-                                <td>{equipo.id}</td>
-                                <td>
-                                    <span className="codigo-badge">{equipo.codigo}</span>
-                                </td>
-                                <td>{equipo.tipo}</td>
-                                <td>{equipo.laboratorio}</td>
-                                <td>
-                                    <span className={obtenerClaseEstado(equipo.estado)}>
-                                        {equipo.estado}
-                                    </span>
-                                </td>
+                {cargando ? (
+                    <p>Cargando equipos...</p>
+                ) : (
+                    <table className="tabla-equipos">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Código</th>
+                                <th>Tipo</th>
+                                <th>Laboratorio</th>
+                                <th>Estado</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {equipos.map((equipo) => (
+                                <tr key={equipo.equ_id}>
+                                    <td>{equipo.equ_id}</td>
+                                    <td>
+                                        <span className="codigo-badge">{equipo.equ_codigo}</span>
+                                    </td>
+                                    <td>{equipo.equ_tipo}</td>
+                                    <td>{obtenerNombreLaboratorio(equipo.lab_id)}</td>
+                                    <td>
+                                        <span className={obtenerClaseEstado(equipo.equ_estado)}>
+                                            {ETIQUETAS_ESTADO[equipo.equ_estado] || equipo.equ_estado}
+                                        </span>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
             </section>
         </div>
     );

@@ -57,5 +57,5 @@ module.exports = {
     listarEquipos,
     obtenerEquipoPorId,
     editarEquipo,
-    crearEquipo
+    crearEquipo,
 }
