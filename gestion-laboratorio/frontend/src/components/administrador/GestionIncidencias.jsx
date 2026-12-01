@@ -1,88 +1,80 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { IncidenciaItem } from './IncidenciaItem';
+import { ESTADOS_INCIDENCIA } from '../shared/EstadosIncidencia'; 
+
 import './GestionIncidencias.css';
+
+const API = 'http://localhost:3001/api';
+
+async function pedir(ruta, opciones = {}) {
+    const res = await fetch(`${API}${ruta}`, {
+        ...opciones,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('token')}`,
+        },
+    });
+    const datos = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(datos?.error ?? `Error ${res.status}`);
+    return datos;
+}
 
 export function GestionIncidencias() {
     const [filtroEstado, setFiltroEstado] = useState('Todas');
+    const [incidencias, setIncidencias] = useState([]);
+    const [error, setError] = useState('');
 
-    const [incidencias, setIncidencias] = useState([
-        {
-            id: '01',
-            codigoEquipo: 'EQ-PC01',
-            laboratorio: 'Lab. de Redes y Telemática',
-            reportadoPor: 'Est. Diego Forlán',
-            descripcion: 'El monitor parpadea y el puerto HDMI no da señal de video.',
-            prioridad: 3,
-            estado: 'Pendiente',
-        },
-        {
-            id: '02',
-            codigoEquipo: 'EQ-RTR02',
-            laboratorio: 'Lab. de Redes y Telemática',
-            reportadoPor: 'Doc. Luis Enrique',
-            descripcion: 'El puerto serial de consola está flojo y desconecta la sesión.',
-            prioridad: 2,
-            estado: 'Pendiente',
-        },
-        {
-            id: '03',
-            codigoEquipo: 'EQ-OSC04',
-            laboratorio: 'Lab. de Electrónica Digital',
-            reportadoPor: 'Est. Juan Jose Abril',
-            descripcion: 'Falta una punta de prueba del canal 2.',
-            prioridad: 1,
-            estado: 'Atendida',
-        },
-    ]);
+    useEffect(() => {
+        pedir('/incidencias')
+            .then(setIncidencias)
+            .catch((err) => setError(`No se cargaron las incidencias: ${err.message}`));
+    }, []);
 
-    function handleMarcarAtendida(idIncidencia) {
-        setIncidencias((prev) =>
-            prev.map((inc) =>
-                inc.id === idIncidencia ? { ...inc, estado: 'Atendida' } : inc
-            )
-        );
-
-        console.log('Actualizar estado en BD:', {
-            id: idIncidencia,
-            estado: 'Atendida',
-        });
+    async function handleCambiarEstado(id, estado) {
+        setError('');
+        try {
+            const actualizada = await pedir(`/incidencias/${id}/estado`, {
+                method: 'PATCH',
+                body: JSON.stringify({ estado }),
+            });
+            setIncidencias((prev) => prev.map((inc) => (inc.inc_id === id ? actualizada : inc)));
+        } catch (err) {
+            setError(`No se pudo actualizar: ${err.message}`);
+        }
     }
 
-    // Filtra por estado y ordena de mayor prioridad (3) a menor (1)
+    // Filtra por estado y ordena de mayor a menor prioridad
     const incidenciasVisibles = incidencias
-        .filter((inc) =>
-            filtroEstado === 'Todas' ? true : inc.estado === filtroEstado
-        )
-        .sort((a, b) => b.prioridad - a.prioridad);
+        .filter((inc) => filtroEstado === 'Todas' || inc.inc_estado === filtroEstado)
+        .sort((a, b) => b.inc_prioridad - a.inc_prioridad);
 
     return (
         <div className="contenedor-gestion-incidencias">
             <div className="tarjeta-cabecera-incidencias">
-                <h2 className="titulo-gestion-incidencias">
-                    Incidencias reportadas en laboratorios
-                </h2>
+                <h2 className="titulo-gestion-incidencias">Incidencias reportadas en laboratorios</h2>
 
                 <div className="filtros-incidencias">
-                    {['Todas', 'Pendiente', 'Atendida'].map((estado) => (
+                    {['Todas', 'A', 'P', 'R'].map((estado) => (
                         <button
                             key={estado}
                             type="button"
-                            className={`boton-filtro-inc ${filtroEstado === estado ? 'activo' : ''
-                                }`}
+                            className={`boton-filtro-inc ${filtroEstado === estado ? 'activo' : ''}`}
                             onClick={() => setFiltroEstado(estado)}
                         >
-                            {estado}
+                            {ESTADOS_INCIDENCIA[estado] ?? estado}
                         </button>
                     ))}
                 </div>
             </div>
 
+            {error && <p role="alert">{error}</p>}
+
             <div className="lista-incidencias-admin">
                 {incidenciasVisibles.map((incidencia) => (
                     <IncidenciaItem
-                        key={incidencia.id}
+                        key={incidencia.inc_id}
                         incidencia={incidencia}
-                        onMarcarAtendida={handleMarcarAtendida}
+                        onCambiarEstado={handleCambiarEstado}
                     />
                 ))}
             </div>

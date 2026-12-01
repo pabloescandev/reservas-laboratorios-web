@@ -58,6 +58,10 @@
   color: #ffffff;
 }
 
+.opcion-laboratorios {
+  font-weight: 600;
+}
+
 .zona-derecha {
   flex: 1;
   display: flex;

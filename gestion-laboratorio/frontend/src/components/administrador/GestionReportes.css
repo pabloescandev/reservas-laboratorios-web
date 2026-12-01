@@ -1,0 +1,3 @@
+.reportes { display: flex; flex-direction: column; gap: 24px; }
+.reportes table { width: 100%; border-collapse: collapse; }
+.reportes th, .reportes td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
