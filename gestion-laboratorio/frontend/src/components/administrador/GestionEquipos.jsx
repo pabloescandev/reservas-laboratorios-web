@@ -92,6 +92,31 @@ export function GestionEquipos() {
         }
     }
 
+    async function handleCrearEquipo(e) {
+        e.preventDefault();
+        setMensajeError('');
+        setMensajeExito('');
+
+        const form = e.currentTarget;
+        const datos = new FormData(form);
+
+        const nuevoEquipo = {
+            equ_codigo: String(datos.get('equ_codigo') ?? '').trim(),
+            equ_tipo: String(datos.get('equ_tipo') ?? '').trim(),
+            equ_estado: String(datos.get('equ_estado') ?? 'O').trim().toUpperCase(),
+            lab_id: Number(datos.get('lab_id')),
+        };
+
+        try {
+            await crearEquipo(nuevoEquipo);
+            setMensajeExito('Equipo registrado correctamente');
+            form.reset();
+            await cargarEquipos();
+        } catch (err) {
+            setMensajeError(err.message || 'No se pudo registrar el equipo');
+        }
+    }
+
     async function handleActualizarEquipo(e) {
         e.preventDefault();
         setMensajeError('');
@@ -131,12 +156,6 @@ export function GestionEquipos() {
         cargarLaboratorios();
     }, []);
 
-    function handleCrearEquipo(e) {
-        e.preventDefault();
-        const datos = new FormData(e.target);
-        const nuevoEquipo = Object.fromEntries(datos.entries());
-        console.log('Equipo listo para guardar en BD:', nuevoEquipo);
-    }
     
     return (
         <div className="contenedor-equipos">
