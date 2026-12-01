@@ -1,26 +1,26 @@
 const usuariosService = require("../services/usuario.service");
 
-function manejarError(res, err){
-    if (err && err.status){
-        return res.status(err.status).json({ error : err.message});
+function manejarError(res, err) {
+    if (err && err.status) {
+        return res.status(err.status).json({ error: err.message });
     }
     console.error("Error inseperado en usuario.controller: ", err);
-    return res.status(500).json({error: "Error interno del servidor"});
+    return res.status(500).json({ error: "Error interno del servidor" });
 }
 
 async function login(req, res) {
-    try{
-        const {correo, password, contrasenia} = req.body || {};
+    try {
+        const { correo, password, contrasenia } = req.body || {};
         const resultado = await usuariosService.login(correo, password ?? contrasenia);
         return res.status(200).json(resultado);
-    } catch (err){
+    } catch (err) {
         return manejarError(res, err);
     }
 }
 
 async function crearUsuario(req, res) {
     try {
-        const {correo, password, contrasenia, rol, nombres, apellidos} = req.body || {};
+        const { correo, password, contrasenia, rol, nombres, apellidos } = req.body || {};
         const usuario = await usuariosService.crearUsuario({
             correo,
             password: password ?? contrasenia,
@@ -35,20 +35,29 @@ async function crearUsuario(req, res) {
 }
 
 async function obtenerUsuarioPorId(req, res) {
-    try{
-        const {id} = req.params;
+    try {
+        const { id } = req.params;
         const usuario = await usuariosService.obtenerUsuarioPorId(id);
         return res.status(200).json(usuario);
-    } catch(err){
+    } catch (err) {
         return manejarError(res, err)
     }
 }
 
 async function listarUsuarios(req, res) {
-    try{
+    try {
         const usuarios = await usuariosService.listarUsuarios();
         return res.status(200).json(usuarios);
-    } catch (err){
+    } catch (err) {
+        return manejarError(res, err);
+    }
+}
+
+async function actualizarUsuario(req, res) {
+    try {
+        const usuario = await usuariosService.actualizarUsuario(req.params.id, req.body || {}, req.user.sub);
+        return res.status(200).json(usuario);
+    } catch (err) {
         return manejarError(res, err);
     }
 }
@@ -58,4 +67,5 @@ module.exports = {
     crearUsuario,
     listarUsuarios,
     obtenerUsuarioPorId,
+    actualizarUsuario,
 };

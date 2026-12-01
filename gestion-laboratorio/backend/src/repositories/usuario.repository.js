@@ -44,9 +44,22 @@ async function create({ correo, contraseniaHash, rol, nombres, apellidos, estado
     };
 }
 
+
+async function update(id, { correo, contraseniaHash, rol, nombres, apellidos, estado }) {
+    const sql = `
+        UPDATE LAB_USUARIO
+        SET usu_correo = ?, usu_nombres = ?, usu_apellidos = ?, usu_rol = ?, usu_estado = ?,
+            usu_contrasenia_hash = COALESCE(?, usu_contrasenia_hash)
+        WHERE usu_id = ?
+    `;
+    return await run(sql, [correo, nombres, apellidos, rol, estado, contraseniaHash, id]);
+}
+
+
 module.exports = {
   findByCorreo,
   findById,
   findAll,
-  create
+  create,
+  update,
 };
