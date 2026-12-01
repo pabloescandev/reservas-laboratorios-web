@@ -223,6 +223,53 @@
   }
 }
 
+.encabezado-tabla-equipos {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.titulo-y-buscador-equipos {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.encabezado-tabla-equipos .titulo-equipo {
+    margin-bottom: 0;
+}
+
+.controles-filtro-equipos {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.filtro-codigo-equipo {
+    width: auto;
+    min-width: 190px;
+}
+
+.boton-toggle-id {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background-color: #f8fafc;
+    color: #1e293b;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.boton-toggle-id.activo {
+    background-color: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}
+
 /* ===== COMPUTADORA DE ESCRITORIO (>= 1100px) ===== */
 @media (min-width: 1100px) {
   .contenedor-equipos {

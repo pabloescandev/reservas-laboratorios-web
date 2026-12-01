@@ -1,6 +1,27 @@
+<<<<<<< HEAD
+import './GestionEquipos.css';
+=======
+import { useEffect, useState } from 'react';
+import { listarEquipos, obtenerEquipo, editarEquipo, crearEquipo } from '../../services/equipoService';
+import { listarLaboratorios } from '../../services/laboratorioService';
 import './GestionEquipos.css';
 
+const ETIQUETAS_ESTADO = {
+    O: 'Operativo',
+    D: 'Dañado',
+    R: 'En reparación',
+};
+>>>>>>> origin/primera_union
+
+function normalizarLaboratorio(lab) {
+    return {
+        id: lab.lab_id ?? lab.id,
+        nombre: lab.lab_nombre ?? lab.nombre ?? `Laboratorio #${lab.lab_id ?? lab.id}`,
+    };
+}
+
 export function GestionEquipos() {
+<<<<<<< HEAD
     // Laboratorios disponibles que vendrán desde la BD para llenar el <select> (FK)
     const laboratoriosDisponibles = [
         { id: 1, nombre: 'Lab. de Redes y Telemática' },
@@ -56,6 +77,132 @@ export function GestionEquipos() {
         if (estado === 'Dañado') return 'estado-equipo equipo-operativo';
         if (estado === 'En operacion') return 'estado-equipo equipo-mantenimiento';
         return 'estado-equipo equipo-danado';
+=======
+    const [laboratoriosDisponibles, setLaboratoriosDisponibles] = useState([]);
+    const [equipos, setEquipos] = useState([]);
+    const [cargando, setCargando] = useState(false);
+    const [mensajeError, setMensajeError] = useState('');
+    const [mensajeExito, setMensajeExito] = useState('');
+    const [idBusqueda, setIdBusqueda] = useState('');
+    const [filtroCodigo, setFiltroCodigo] = useState('');
+    const [seleccionPorIdActiva, setSeleccionPorIdActiva] = useState(false);
+    const [formEdicion, setFormEdicion] = useState({
+        equ_codigo: '',
+        equ_tipo: '',
+        equ_estado: 'O',
+        lab_id: '',
+    });
+
+    async function cargarEquipos() {
+        setCargando(true);
+        setMensajeError('');
+        try {
+            const data = await listarEquipos();
+            setEquipos(Array.isArray(data) ? data : []);
+        } catch (err) {
+            setMensajeError(err.message || 'No se pudieron cargar los equipos');
+        } finally {
+            setCargando(false);
+        }
+    }
+
+    async function cargarLaboratorios() {
+        try {
+            const data = await listarLaboratorios();
+            const lista = Array.isArray(data) ? data.map(normalizarLaboratorio) : [];
+            setLaboratoriosDisponibles(lista);
+        } catch (err) {
+            setMensajeError((prev) => prev || err.message || 'No se pudieron cargar los laboratorios');
+        }
+    }
+
+    useEffect(() => {
+        cargarEquipos();
+        cargarLaboratorios();
+    }, []);
+
+    function obtenerNombreLaboratorio(labId) {
+        const lab = laboratoriosDisponibles.find((item) => Number(item.id) === Number(labId));
+        return lab ? lab.nombre : `Lab #${labId}`;
+    }
+
+    function obtenerClaseEstado(estado) {
+        if (estado === 'O') return 'estado-equipo equipo-operativo';
+        if (estado === 'D') return 'estado-equipo equipo-danado';
+        if (estado === 'R') return 'estado-equipo equipo-mantenimiento';
+        return 'estado-equipo';
+    }
+
+    async function handleBuscarEquipo() {
+        setMensajeError('');
+        setMensajeExito('');
+
+        if (!idBusqueda) {
+            setMensajeError('Ingresa el ID del equipo para buscarlo');
+            return;
+        }
+
+        try {
+            const equipo = await obtenerEquipo(idBusqueda);
+            setFormEdicion({
+                equ_codigo: equipo.equ_codigo ?? '',
+                equ_tipo: equipo.equ_tipo ?? '',
+                equ_estado: equipo.equ_estado ?? 'O',
+                lab_id: equipo.lab_id ?? '',
+            });
+        } catch (err) {
+            setMensajeError(err.message || 'No se encontró el equipo');
+        }
+    }
+
+    async function handleCrearEquipo(e) {
+        e.preventDefault();
+        setMensajeError('');
+        setMensajeExito('');
+
+        const form = e.currentTarget;
+        const datos = new FormData(form);
+
+        const nuevoEquipo = {
+            equ_codigo: String(datos.get('equ_codigo') ?? '').trim(),
+            equ_tipo: String(datos.get('equ_tipo') ?? '').trim(),
+            equ_estado: String(datos.get('equ_estado') ?? 'O').trim().toUpperCase(),
+            lab_id: Number(datos.get('lab_id')),
+        };
+
+        try {
+            await crearEquipo(nuevoEquipo);
+            setMensajeExito('Equipo registrado correctamente');
+            form.reset();
+            await cargarEquipos();
+        } catch (err) {
+            setMensajeError(err.message || 'No se pudo registrar el equipo');
+        }
+    }
+
+    async function handleActualizarEquipo(e) {
+        e.preventDefault();
+        setMensajeError('');
+        setMensajeExito('');
+
+        if (!idBusqueda) {
+            setMensajeError('Ingresar un id válido del equipo a editar');
+            return;
+        }
+
+        try {
+            await editarEquipo(idBusqueda, {
+                equ_codigo: formEdicion.equ_codigo,
+                equ_tipo: formEdicion.equ_tipo,
+                equ_estado: formEdicion.equ_estado,
+                lab_id: Number(formEdicion.lab_id),
+            });
+            setMensajeExito('Equipo actualizado correctamente');
+            await cargarEquipos();
+        } catch (err) {
+            setMensajeError(err.message || 'No se pudo actualizar el equipo');
+        }
+>>>>>>> origin/primera_union
     }
 
     return (
@@ -242,7 +389,32 @@ export function GestionEquipos() {
 
             {/* 3. Tarjeta Tabla de equipos */}
             <section className="tarjeta-tabla-equipos">
-                <h2 className="titulo-equipo">Equipos registrados</h2>
+                <div className="encabezado-tabla-equipos">
+                    <div className="titulo-y-buscador-equipos">
+                        <h2 className="titulo-equipo">Equipos registrados</h2>
+
+                        <input
+                            type="text"
+                            className="caja-equipo filtro-codigo-equipo"
+                            placeholder="Buscar por código..."
+                            aria-label="Buscar equipo por código"
+                            value={filtroCodigo}
+                            onChange={(e) => setFiltroCodigo(e.target.value)}
+                        />
+                    </div>
+
+                    <div className="controles-filtro-equipos">
+                        <button
+                            type="button"
+                            role="switch"
+                            aria-checked={seleccionPorIdActiva}
+                            className={`boton-toggle-id ${seleccionPorIdActiva ? 'activo' : ''}`}
+                            onClick={() => setSeleccionPorIdActiva((prev) => !prev)}
+                        >
+                            Seleccionar por ID
+                        </button>
+                    </div>
+                </div>
 
                 <table className="tabla-equipos">
                     <thead>
