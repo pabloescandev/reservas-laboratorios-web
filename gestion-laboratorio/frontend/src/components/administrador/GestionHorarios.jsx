@@ -1,16 +1,69 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { listarLaboratorios } from '../../services/laboratorioService';
+import { listarHorariosPorLaboratorio } from '../../services/horarioService';
+import { obtenerDisponibilidad } from '../../services/reservaService';
 import './GestionHorarios.css';
+
+function normalizarLaboratorio(lab) {
+    return {
+        id: lab.lab_id ?? lab.id,
+        nombre: lab.lab_nombre ?? lab.nombre ?? '',
+    };
+}
+
+function normalizarHorario(horario) {
+    return {
+        id: horario.hor_id ?? horario.id,
+        idLaboratorio: horario.lab_id ?? horario.idLaboratorio,
+        diaSemana: horario.hor_dia_semana ?? horario.diaSemana,
+        entrada: horario.hor_entrada ?? horario.entrada,
+        salida: horario.hor_salida ?? horario.salida,
+    };
+}
+
+function formatearFranja(entrada, salida) {
+    return `${entrada} - ${salida}`;
+}
+
+function construirAgendaDesdeDisponibilidad(disponibilidad) {
+    const agenda = {};
+    const franjasSet = new Set();
+
+    const dias = Array.isArray(disponibilidad?.dias) ? disponibilidad.dias : [];
+    dias.forEach((dia) => {
+        const diaNumero = dia.diaSemana;
+        const franjas = Array.isArray(dia.franjas) ? dia.franjas : [];
+
+        franjas.forEach((franja) => {
+            const etiquetaFranja = formatearFranja(franja.entrada, franja.salida);
+            franjasSet.add(etiquetaFranja);
+
+            let estado = 'Libre';
+            let detalle = `Cupos: ${franja.cupos?.disponibles ?? 0}/${franja.cupos?.total ?? 0}`;
+
+            if (franja.estado === 'bloqueada') {
+                estado = 'Bloqueada';
+                detalle = franja.bloqueo?.motivo || 'Franja bloqueada';
+            } else if (franja.estado === 'reservada') {
+                estado = 'Reservada';
+                detalle = franja.laboratorioAprobado
+                    ? 'Laboratorio reservado'
+                    : 'Sin cupos disponibles';
+            }
+
+            agenda[`${diaNumero}-${etiquetaFranja}`] = { estado, detalle };
+        });
+    });
+
+    return {
+        agenda,
+        franjas: Array.from(franjasSet).sort(),
+    };
+}
 
 export function GestionHorarios() {
     const fechaMinimaHoy = new Date().toISOString().split('T')[0];
 
-    const laboratorios = [
-        { id: 1, nombre: 'Lab. de Redes y Telemática' },
-        { id: 2, nombre: 'Lab. de Electrónica Digital' },
-        { id: 3, nombre: 'Lab. de Cómputo 1' },
-    ];
-
-    // Mapeo entre el texto visible y el número que guarda tu BD
     const diasOpciones = [
         { numero: 1, nombre: 'Lunes' },
         { numero: 2, nombre: 'Martes' },
@@ -20,60 +73,63 @@ export function GestionHorarios() {
         { numero: 6, nombre: 'Sábado' },
     ];
 
-    const [labSeleccionado, setLabSeleccionado] = useState(1);
+    const [laboratorios, setLaboratorios] = useState([]);
+    const [labSeleccionado, setLabSeleccionado] = useState('');
+    const [horariosBD, setHorariosBD] = useState([]);
+    const [agendaActual, setAgendaActual] = useState({});
+    const [franjasCalendario, setFranjasCalendario] = useState([]);
+    const [mensajeError, setMensajeError] = useState('');
 
-    // Registros de ejemplo
-    const horariosBD = [
-        {
-            id: 1,
-            idLaboratorio: 1,
-            diaSemana: 1,
-            entrada: '07:00',
-            salida: '13:00',
-            fechaBloqueo: null,
-            bloqueo: null,
-        },
-        {
-            id: 2,
-            idLaboratorio: 1,
-            diaSemana: 2,
-            entrada: '09:00',
-            salida: '16:00',
-            fechaBloqueo: '2026-12-01',
-            bloqueo: '09:00',
-        },
-        {
-            id: 3,
-            idLaboratorio: 2,
-            diaSemana: 4,
-            entrada: '08:00',
-            salida: '17:00',
-            fechaBloqueo: null,
-            bloqueo: null,
-        },
-    ];
+    async function cargarLaboratorios() {
+        try {
+            const data = await listarLaboratorios();
+            const lista = Array.isArray(data) ? data.map(normalizarLaboratorio) : [];
+            setLaboratorios(lista);
+            if (lista.length > 0) {
+                setLabSeleccionado((actual) => actual || lista[0].id);
+            }
+        } catch (err) {
+            setMensajeError((prev) => prev || err.message || 'No se pudieron cargar los laboratorios');
+        }
+    }
 
-    const franjasCalendario = [
-        '07:00 - 09:00',
-        '09:00 - 11:00',
-        '11:00 - 13:00',
-        '14:00 - 16:00',
-        '16:00 - 18:00',
-    ];
+    async function cargarHorariosYDisponibilidad(idLab) {
+        if (!idLab) {
+            setHorariosBD([]);
+            setAgendaActual({});
+            setFranjasCalendario([]);
+            return;
+        }
 
-    const agendaVisualEjemplo = {
-        1: {
-            '1-07:00 - 09:00': { estado: 'Libre', detalle: 'Atención abierta' },
-            '1-09:00 - 11:00': { estado: 'Libre', detalle: 'Atención abierta' },
-            '1-11:00 - 13:00': { estado: 'Reservada', detalle: 'Doc. Luis Enrique' },
-            '2-09:00 - 11:00': { estado: 'Bloqueada', detalle: 'Bloqueo 2026-12-01' },
-            '2-14:00 - 16:00': { estado: 'Libre', detalle: 'Atención abierta' },
-        },
-        2: {
-            '4-09:00 - 11:00': { estado: 'Libre', detalle: 'Atención abierta' },
-            '4-14:00 - 16:00': { estado: 'Reservada', detalle: 'Práctica Circuitos' },
-        },
-    };
+        try {
+            setMensajeError('');
+            const [horariosData, disponibilidadData] = await Promise.all([
+                listarHorariosPorLaboratorio(idLab),
+                obtenerDisponibilidad(idLab),
+            ]);
+
+            const horariosNormalizados = Array.isArray(horariosData)
+                ? horariosData.map(normalizarHorario)
+                : [];
+            setHorariosBD(horariosNormalizados);
+
+            const { agenda, franjas } = construirAgendaDesdeDisponibilidad(disponibilidadData);
+            setAgendaActual(agenda);
+            setFranjasCalendario(franjas);
+        } catch (err) {
+            setMensajeError(err.message || 'No se pudieron cargar los horarios del laboratorio');
+        }
+    }
+
+    useEffect(() => {
+        cargarLaboratorios();
+    }, []);
+
+    useEffect(() => {
+        if (labSeleccionado !== '') {
+            cargarHorariosYDisponibilidad(labSeleccionado);
+        }
+    }, [labSeleccionado]);
 
     function handleGuardarHorario(e) {
         e.preventDefault();
@@ -84,7 +140,6 @@ export function GestionHorarios() {
             return;
         }
 
-        // Transformamos los tipos para que coincidan con la tabla de BD
         const registroHorario = {
             idLaboratorio: Number(datos.idLaboratorio),
             diaSemana: Number(datos.diaSemana),
@@ -110,12 +165,13 @@ export function GestionHorarios() {
     }
 
     const horariosFiltrados = horariosBD.filter(
-        (h) => h.idLaboratorio === labSeleccionado
+        (h) => Number(h.idLaboratorio) === Number(labSeleccionado)
     );
-    const agendaActual = agendaVisualEjemplo[labSeleccionado] || {};
 
     return (
         <div className="contenedor-horarios">
+            {mensajeError && <p className="texto-ayuda">{mensajeError}</p>}
+
             {/* 1. Formulario mapeado directamente a los campos de la BD */}
             <form className="tarjeta-config-horario" onSubmit={handleGuardarHorario}>
                 <div className="encabezado-tarjeta">
