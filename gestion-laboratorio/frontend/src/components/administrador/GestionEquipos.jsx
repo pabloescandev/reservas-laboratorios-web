@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { listarEquipos, obtenerEquipo, editarEquipo, crearEquipo } from '../../services/equipoService';
 import { listarLaboratorios } from '../../services/laboratorioService';
 import './GestionEquipos.css';
-import './GestionEquipos.css';
 
 const ETIQUETAS_ESTADO = {
     O: 'Operativo',
@@ -24,6 +23,8 @@ export function GestionEquipos() {
     const [mensajeError, setMensajeError] = useState('');
     const [mensajeExito, setMensajeExito] = useState('');
     const [idBusqueda, setIdBusqueda] = useState('');
+    const [filtroCodigo, setFiltroCodigo] = useState('');
+    const [seleccionPorIdActiva, setSeleccionPorIdActiva] = useState(false);
     const [formEdicion, setFormEdicion] = useState({
         equ_codigo: '',
         equ_tipo: '',
@@ -42,23 +43,24 @@ export function GestionEquipos() {
         } finally {
             setCargando(false);
         }
-    }   
+    }
 
     async function cargarLaboratorios() {
         try {
-            const data = await listarEquipos();
+            const data = await listarLaboratorios();
             const lista = Array.isArray(data) ? data.map(normalizarLaboratorio) : [];
             setLaboratoriosDisponibles(lista);
         } catch (err) {
-            setMensajeError(err.message || 'No se pudieron cargar los laboratorios')
+            setMensajeError((prev) => prev || err.message || 'No se pudieron cargar los laboratorios');
         }
     }
+
     useEffect(() => {
         cargarEquipos();
         cargarLaboratorios();
     }, []);
 
-    function obtenerNombreLaboratorio(labId){
+    function obtenerNombreLaboratorio(labId) {
         const lab = laboratoriosDisponibles.find((item) => Number(item.id) === Number(labId));
         return lab ? lab.nombre : `Lab #${labId}`;
     }
@@ -74,12 +76,12 @@ export function GestionEquipos() {
         setMensajeError('');
         setMensajeExito('');
 
-        if (!idBusqueda){
+        if (!idBusqueda) {
             setMensajeError('Ingresa el ID del equipo para buscarlo');
             return;
         }
 
-        try{
+        try {
             const equipo = await obtenerEquipo(idBusqueda);
             setFormEdicion({
                 equ_codigo: equipo.equ_codigo ?? '',
@@ -141,22 +143,6 @@ export function GestionEquipos() {
         }
     }
 
-    async function cargarLaboratorios() {
-        try {
-            const data = await listarLaboratorios();
-            const lista = Array.isArray(data) ? data.map(normalizarLaboratorio) : [];
-            setLaboratoriosDisponibles(lista);
-        } catch (err) {
-            setMensajeError((prev) => prev || err.message || 'No se pudieron cargar los laboratorios');
-        }
-    }
-
-    useEffect(() => {
-        cargarEquipos();
-        cargarLaboratorios();
-    }, []);
-
-    
     return (
         <div className="contenedor-equipos">
             {mensajeError && <p className="mensaje-error">{mensajeError}</p>}
@@ -361,7 +347,32 @@ export function GestionEquipos() {
 
             {/* 3. Tarjeta Tabla de equipos */}
             <section className="tarjeta-tabla-equipos">
-                <h2 className="titulo-equipo">Equipos registrados</h2>
+                <div className="encabezado-tabla-equipos">
+                    <div className="titulo-y-buscador-equipos">
+                        <h2 className="titulo-equipo">Equipos registrados</h2>
+
+                        <input
+                            type="text"
+                            className="caja-equipo filtro-codigo-equipo"
+                            placeholder="Buscar por código..."
+                            aria-label="Buscar equipo por código"
+                            value={filtroCodigo}
+                            onChange={(e) => setFiltroCodigo(e.target.value)}
+                        />
+                    </div>
+
+                    <div className="controles-filtro-equipos">
+                        <button
+                            type="button"
+                            role="switch"
+                            aria-checked={seleccionPorIdActiva}
+                            className={`boton-toggle-id ${seleccionPorIdActiva ? 'activo' : ''}`}
+                            onClick={() => setSeleccionPorIdActiva((prev) => !prev)}
+                        >
+                            Seleccionar por ID
+                        </button>
+                    </div>
+                </div>
 
                 {cargando ? (
                     <p>Cargando equipos...</p>
