@@ -1,14 +1,10 @@
-import { useLocation } from 'react-router';
 import { MainLayout } from '../components/layout/MainLayout';
 import { ReservaLaboratorio } from '../components/docente/ReservaLaboratorio';
 
-export function DocenteReservasPage({ rol, nombreUsuario }) {
-  const location = useLocation();
-  const laboratorioInicialId = location.state?.labIdSeleccionado ?? '';
-
+export function DocenteReservasPage() {
   return (
-    <MainLayout rol={rol} nombreUsuario={nombreUsuario}>
-      <ReservaLaboratorio laboratorioInicialId={laboratorioInicialId} />
+    <MainLayout rol="Docente" nombreUsuario="Luis Enrique">
+      <ReservaLaboratorio />
     </MainLayout>
   );
 }

@@ -1,9 +1,9 @@
 import { MainLayout } from '../components/layout/MainLayout';
 import { GestionEquipos } from '../components/administrador/GestionEquipos';
 
-export function AdminEquiposPage({ rol, nombreUsuario }) {
+export function AdminEquiposPage() {
   return (
-    <MainLayout rol={rol} nombreUsuario={nombreUsuario}>
+    <MainLayout rol="Administrador" nombreUsuario="Lucas Mancinelli">
       <GestionEquipos />
     </MainLayout>
   );

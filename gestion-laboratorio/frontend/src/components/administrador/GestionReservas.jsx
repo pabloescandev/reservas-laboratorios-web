@@ -1,57 +1,61 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { SolicitudReservaItem } from './SolicitudReservaItem';
-import { ESTADOS_RESERVA, listarReservas, responderSolicitud } from '../../services/reservaService';
 import './GestionReservas.css';
 
-const FILTROS = [
-    { codigo: '', texto: 'Todas' },
-    { codigo: 'P', texto: 'Pendiente' },
-    { codigo: 'A', texto: 'Aprobada' },
-    { codigo: 'R', texto: 'Rechazada' },
-];
-
-function aSolicitud(reserva) {
-    return {
-        id: reserva.res_id,
-        solicitante: `${reserva.usu_nombres} ${reserva.usu_apellidos}`,
-        laboratorio: reserva.lab_nombre,
-        fecha: reserva.res_fecha,
-        franja: `${reserva.hor_entrada} – ${reserva.hor_salida}`,
-        asignatura: reserva.res_asignatura,
-        motivo: reserva.res_motivo,
-        codigoEstado: reserva.res_estado,
-        estado: ESTADOS_RESERVA[reserva.res_estado],
-        mensajeRespuesta: reserva.res_mensaje_respuesta || '',
-    };
-}
-
 export function GestionReservas() {
-    const [filtroEstado, setFiltroEstado] = useState('P');
-    const [solicitudes, setSolicitudes] = useState([]);
-    const [error, setError] = useState('');
-    const [exito, setExito] = useState('');
+    const [filtroEstado, setFiltroEstado] = useState('Todas');
 
-    const cargarSolicitudes = useCallback(() => {
-        listarReservas({ estado: filtroEstado })
-            .then((reservas) => setSolicitudes(reservas.filter((r) => r.res_tipo === 'L').map(aSolicitud)))
-            .catch((err) => setError(err.message));
-    }, [filtroEstado]);
+    const [solicitudes, setSolicitudes] = useState([
+        {
+            id: '01',
+            solicitante: 'Doc. Luis Enrique',
+            laboratorio: 'Lab. de Redes y Telemática',
+            fecha: '2026-11-28',
+            motivo: 'Práctica de configuración de routers y VLANs con 25 estudiantes.',
+            estado: 'Pendiente',
+            mensajeRespuesta: '',
+        },
+        {
+            id: '02',
+            solicitante: 'Est. Diego Forlán',
+            laboratorio: 'Lab. de Electrónica Digital',
+            fecha: '2026-11-29',
+            motivo: 'Uso de osciloscopio para proyecto final de circuitos.',
+            estado: 'Pendiente',
+            mensajeRespuesta: '',
+        },
+        {
+            id: '03',
+            solicitante: 'Doc. Pep Guardiola',
+            laboratorio: 'Lab. de Cómputo 1',
+            fecha: '2026-11-25',
+            motivo: 'Evaluación práctica de bases de datos.',
+            estado: 'Aprobado',
+            mensajeRespuesta: 'Aprobado. El laboratorio estará listo desde las 08:45.',
+        },
+    ]);
 
-    useEffect(() => {
-        cargarSolicitudes();
-    }, [cargarSolicitudes]);
+    function handleResponderSolicitud(idReserva, nuevoEstado, mensajeRespuesta) {
+        // Actualiza en pantalla y deja el objeto listo para enviar al backend
+        setSolicitudes((prev) =>
+            prev.map((sol) =>
+                sol.id === idReserva
+                    ? { ...sol, estado: nuevoEstado, mensajeRespuesta }
+                    : sol
+            )
+        );
 
-    async function handleResponderSolicitud(idReserva, decision, mensajeRespuesta) {
-        setError('');
-        setExito('');
-        try {
-            await responderSolicitud(idReserva, decision, mensajeRespuesta);
-            setExito(`Solicitud #${idReserva} ${decision === 'A' ? 'aprobada' : 'rechazada'}.`);
-            cargarSolicitudes();
-        } catch (err) {
-            setError(`Solicitud #${idReserva}: ${err.message}`);
-        }
+        console.log('Actualizar en BD:', {
+            id: idReserva,
+            estado: nuevoEstado,
+            mensajeRespuesta,
+        });
     }
+
+    const solicitudesFiltradas =
+        filtroEstado === 'Todas'
+            ? solicitudes
+            : solicitudes.filter((sol) => sol.estado === filtroEstado);
 
     return (
         <div className="contenedor-gestion-reservas">
@@ -59,33 +63,22 @@ export function GestionReservas() {
                 <h2 className="titulo-gestion-reservas">Solicitudes de reserva</h2>
 
                 <div className="filtros-reservas">
-                    {FILTROS.map((filtro) => (
+                    {['Todas', 'Pendiente', 'Aprobado', 'Denegado'].map((estado) => (
                         <button
-                            key={filtro.texto}
+                            key={estado}
                             type="button"
-                            className={`boton-filtro ${filtroEstado === filtro.codigo ? 'activo' : ''}`}
-                            onClick={() => setFiltroEstado(filtro.codigo)}
+                            className={`boton-filtro ${filtroEstado === estado ? 'activo' : ''
+                                }`}
+                            onClick={() => setFiltroEstado(estado)}
                         >
-                            {filtro.texto}
+                            {estado}
                         </button>
                     ))}
                 </div>
             </div>
 
-            {error && (
-                <p className="mensaje-gestion mensaje-gestion-error" role="alert">
-                    {error}
-                </p>
-            )}
-            {exito && (
-                <p className="mensaje-gestion mensaje-gestion-exito" role="status">
-                    {exito}
-                </p>
-            )}
-
             <div className="lista-solicitudes">
-                {solicitudes.length === 0 && <p className="respuesta-registrada">No hay solicitudes en este estado.</p>}
-                {solicitudes.map((solicitud) => (
+                {solicitudesFiltradas.map((solicitud) => (
                     <SolicitudReservaItem
                         key={solicitud.id}
                         solicitud={solicitud}
