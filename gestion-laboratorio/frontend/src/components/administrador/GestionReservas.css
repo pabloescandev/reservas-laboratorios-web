@@ -300,3 +300,46 @@
   }
 }
 
+
+.reportes tbody th {
+    padding: 12px;
+    border-bottom: 1px solid #eef0f3;
+    color: #374151;
+    font-size: 14px;
+    font-weight: normal;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: normal;
+    background: transparent;
+    border-radius: 0;
+}
+
+.reportes :focus-visible {
+    outline: 3px solid #0e7490;
+    outline-offset: 2px;
+}
+
+.buscador-reservas:focus-visible,
+.boton-filtro:focus-visible {
+    outline: 3px solid #0e7490;
+    outline-offset: 2px;
+}
+
+.id-y-lab {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+}
+
+.ayuda-respuesta {
+    display: block;
+    color: #475569;
+    font-size: 13px;
+}
+
+.entrada-respuesta:focus-visible,
+.boton-aprobar:focus-visible,
+.boton-denegar:focus-visible {
+    outline: 3px solid #0e7490;
+    outline-offset: 2px;
+}

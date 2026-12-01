@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { listarEquiposDeLaboratorio, listarLaboratorios } from '../../services/laboratorioService';
 import { obtenerDisponibilidad, reservarPuesto } from '../../services/reservaService';
 import { HistorialReservas } from '../laboratorio/HistorialReservas';
@@ -24,8 +24,10 @@ export function ReservaEquipo({ laboratorioInicialId = '' }) {
     const [error, setError] = useState('');
     const [exito, setExito] = useState('');
     const [versionHistorial, setVersionHistorial] = useState(0);
+    const campoLaboratorio = useRef(null);
 
     useEffect(() => {
+        document.title = 'Reservar puesto o equipo - Gestión de laboratorios';
         listarLaboratorios()
             .then(setLaboratorios)
             .catch((err) => setError(err.message));
@@ -86,6 +88,7 @@ export function ReservaEquipo({ laboratorioInicialId = '' }) {
             setEquipoId('');
             setMotivo('');
             setVersionHistorial((v) => v + 1);
+            campoLaboratorio.current?.focus();
         } catch (err) {
             setError(err.message);
         } finally {
@@ -93,18 +96,35 @@ export function ReservaEquipo({ laboratorioInicialId = '' }) {
         }
     }
 
+    const sinFranjas = labId && fecha && franjas.length === 0;
+    const mensajeFranja = sinFranjas
+        ? 'No hay franjas disponibles ese día.'
+        : !labId || !fecha
+            ? 'Elige primero un laboratorio y una fecha.'
+            : `${franjas.length} franjas disponibles.`;
+
     return (
         <div className="contenedor-estudiante">
             {/* 1. Formulario para reservar puesto o equipo */}
-            <form className="tarjeta-reserva" onSubmit={handleReservar}>
-                <h2 className="titulo-seccion">Reservar puesto o equipo</h2>
+            <form
+                className="tarjeta-reserva"
+                onSubmit={handleReservar}
+                aria-labelledby="titulo-reservar-equipo"
+                aria-busy={enviando}
+            >
+                <h1 id="titulo-reservar-equipo" className="titulo-seccion">Reservar puesto o equipo</h1>
+                <p className="ayuda-campo">
+                    Los campos marcados con <span aria-hidden="true">*</span>
+                    <span className="solo-lectores">asterisco</span> son obligatorios.
+                </p>
 
                 <div className="fila-campos">
                     <div className="grupo-campo">
                         <label className="etiqueta-campo" htmlFor="laboratorio">
-                            Laboratorio:
+                            Laboratorio: <span aria-hidden="true">*</span>
                         </label>
                         <select
+                            ref={campoLaboratorio}
                             id="laboratorio"
                             className="selector-dato"
                             value={labId}
@@ -123,7 +143,7 @@ export function ReservaEquipo({ laboratorioInicialId = '' }) {
 
                     <div className="grupo-campo">
                         <label className="etiqueta-campo" htmlFor="fecha-reserva">
-                            Fecha:
+                            Fecha: <span aria-hidden="true">*</span>
                         </label>
                         <input
                             id="fecha-reserva"
@@ -140,7 +160,7 @@ export function ReservaEquipo({ laboratorioInicialId = '' }) {
                 <div className="fila-campos">
                     <div className="grupo-campo">
                         <label className="etiqueta-campo" htmlFor="horario-reserva">
-                            Franja horaria:
+                            Franja horaria: <span aria-hidden="true">*</span>
                         </label>
                         <select
                             id="horario-reserva"
@@ -151,14 +171,15 @@ export function ReservaEquipo({ laboratorioInicialId = '' }) {
                                 setEquipoId('');
                             }}
                             disabled={franjas.length === 0}
+                            aria-describedby="ayuda-franja-reserva"
                             required
                         >
                             <option value="">
                                 {!labId || !fecha
                                     ? 'Elige laboratorio y fecha'
                                     : franjas.length === 0
-                                    ? 'No hay franjas disponibles'
-                                    : 'Selecciona una franja'}
+                                        ? 'No hay franjas disponibles'
+                                        : 'Selecciona una franja'}
                             </option>
                             {franjas.map((franja) => (
                                 <option key={franja.hor_id} value={franja.hor_id}>
@@ -166,6 +187,10 @@ export function ReservaEquipo({ laboratorioInicialId = '' }) {
                                 </option>
                             ))}
                         </select>
+                        {/* Región siempre presente: el lector anuncia el aviso al cambiar */}
+                        <span id="ayuda-franja-reserva" className="ayuda-campo" role="status">
+                            {mensajeFranja}
+                        </span>
                     </div>
 
                     <div className="grupo-campo">
@@ -178,6 +203,7 @@ export function ReservaEquipo({ laboratorioInicialId = '' }) {
                             value={equipoId}
                             onChange={(e) => setEquipoId(e.target.value)}
                             disabled={!horId}
+                            aria-describedby="ayuda-equipo-reserva"
                         >
                             <option value="">Solo un puesto</option>
                             {equiposDisponibles.map((equipo) => (
@@ -186,6 +212,11 @@ export function ReservaEquipo({ laboratorioInicialId = '' }) {
                                 </option>
                             ))}
                         </select>
+                        <small id="ayuda-equipo-reserva" className="ayuda-campo">
+                            {horId
+                                ? `${equiposDisponibles.length} equipos disponibles. Si no eliges ninguno, reservas solo un puesto.`
+                                : 'Se habilita al elegir una franja horaria.'}
+                        </small>
                     </div>
                 </div>
 
@@ -202,20 +233,17 @@ export function ReservaEquipo({ laboratorioInicialId = '' }) {
                     />
                 </div>
 
-                {error && (
-                    <p className="mensaje-estudiante mensaje-estudiante-error" role="alert">
-                        {error}
-                    </p>
-                )}
-                {exito && (
-                    <p className="mensaje-estudiante mensaje-estudiante-exito" role="status">
-                        {exito}
-                    </p>
-                )}
-
                 <button type="submit" className="boton-reservar" disabled={enviando}>
                     {enviando ? 'Reservando…' : 'Confirmar reserva'}
                 </button>
+
+                {/* Regiones siempre presentes, para que el lector anuncie su contenido al cambiar */}
+                <div role="alert">
+                    {error && <p className="mensaje-estudiante mensaje-estudiante-error">{error}</p>}
+                </div>
+                <div role="status">
+                    {exito && <p className="mensaje-estudiante mensaje-estudiante-exito">{exito}</p>}
+                </div>
             </form>
 
             {/* 2. Historial con las reservas del estudiante */}

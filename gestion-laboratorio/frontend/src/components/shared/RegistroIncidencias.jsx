@@ -1,6 +1,6 @@
 import './RegistroIncidencias.css';
-import { useEffect, useState } from 'react';
-import { ESTADOS_INCIDENCIA } from './EstadosIncidencia';
+import { useEffect, useRef, useState } from 'react';
+import { ESTADOS_INCIDENCIA } from './estadosIncidencia';
 
 const API = 'http://localhost:3001/api';
 
@@ -9,6 +9,8 @@ const CLASES_ESTADO = {
     P: 'estado-proceso-inc',
     R: 'estado-atendida',
 };
+
+const PRIORIDADES = { 1: 'Baja', 2: 'Media', 3: 'Alta' };
 
 async function pedir(ruta, opciones = {}) {
     const res = await fetch(`${API}${ruta}`, {
@@ -26,24 +28,30 @@ async function pedir(ruta, opciones = {}) {
 export function RegistroIncidencias() {
     const [equipos, setEquipos] = useState([]);
     const [incidencias, setIncidencias] = useState([]);
-    const [mensaje, setMensaje] = useState('');
+    const [exito, setExito] = useState('');
+    const [error, setError] = useState('');
     const [enviando, setEnviando] = useState(false);
+    const [caracteres, setCaracteres] = useState(0);
+    const campoEquipo = useRef(null);
 
     useEffect(() => {
+        document.title = 'Reportar incidencia - Gestión de laboratorios';
+
         pedir('/equipos')
             .then(setEquipos)
-            .catch((err) => setMensaje(`No se cargaron los equipos: ${err.message}`));
+            .catch((err) => setError(`No se cargaron los equipos: ${err.message}`));
 
         pedir('/incidencias/mias')
             .then(setIncidencias)
-            .catch((err) => setMensaje(`No se cargaron las incidencias: ${err.message}`));
+            .catch((err) => setError(`No se cargaron las incidencias: ${err.message}`));
     }, []);
 
     async function handleReportarIncidencia(e) {
         e.preventDefault();
         const formulario = e.target;
         const datos = new FormData(formulario);
-        setMensaje('');
+        setExito('');
+        setError('');
         setEnviando(true);
 
         try {
@@ -57,31 +65,51 @@ export function RegistroIncidencias() {
             });
             setIncidencias((anteriores) => [creada, ...anteriores]);
             formulario.reset();
-            setMensaje('Incidencia registrada correctamente');
+            setCaracteres(0);
+            setExito('Incidencia registrada correctamente');
+            campoEquipo.current?.focus();
         } catch (err) {
-            setMensaje(err.message);
+            setError(err.message);
         } finally {
             setEnviando(false);
         }
     }
 
     function renderizarPrioridad(nivel) {
-        if (nivel === 3) return <span className="badge-incidencia prioridad-alta">Alta (3)</span>;
-        if (nivel === 2) return <span className="badge-incidencia prioridad-media">Media (2)</span>;
-        return <span className="badge-incidencia prioridad-baja">Baja (1)</span>;
+        const clase = nivel === 3 ? 'prioridad-alta' : nivel === 2 ? 'prioridad-media' : 'prioridad-baja';
+        return (
+            <span className={`badge-incidencia ${clase}`}>
+                {PRIORIDADES[nivel] ?? 'Baja'} ({nivel})
+            </span>
+        );
     }
 
     return (
         <div className="contenedor-incidencias">
-            <form className="tarjeta-incidencia" onSubmit={handleReportarIncidencia}>
-                <h2 className="titulo-incidencia">Reportar incidencia de equipo</h2>
+            <form
+                className="tarjeta-incidencia"
+                onSubmit={handleReportarIncidencia}
+                aria-labelledby="titulo-registro"
+                aria-busy={enviando}
+            >
+                <h1 id="titulo-registro" className="titulo-incidencia">
+                    Reportar incidencia de equipo
+                </h1>
+                <p>Los campos marcados con <span aria-hidden="true">*</span><span className="solo-lectores">asterisco</span> son obligatorios.</p>
 
                 <div className="fila-doble-incidencia">
                     <div className="campo-incidencia">
                         <label className="etiqueta-incidencia" htmlFor="equipo-incidencia">
-                            Equipo reportado:
+                            Equipo reportado <span aria-hidden="true">*</span>
                         </label>
-                        <select id="equipo-incidencia" name="idEquipo" className="selector-incidencia" required>
+                        <select
+                            ref={campoEquipo}
+                            id="equipo-incidencia"
+                            name="idEquipo"
+                            className="selector-incidencia"
+                            required
+                            aria-required="true"
+                        >
                             <option value="">Selecciona el código del equipo...</option>
                             {equipos.map((eq) => (
                                 <option key={eq.equ_id} value={eq.equ_id}>
@@ -93,9 +121,16 @@ export function RegistroIncidencias() {
 
                     <div className="campo-incidencia">
                         <label className="etiqueta-incidencia" htmlFor="prioridad-incidencia">
-                            Nivel de prioridad:
+                            Nivel de prioridad <span aria-hidden="true">*</span>
                         </label>
-                        <select id="prioridad-incidencia" name="prioridad" className="selector-incidencia" defaultValue="2" required>
+                        <select
+                            id="prioridad-incidencia"
+                            name="prioridad"
+                            className="selector-incidencia"
+                            defaultValue="2"
+                            required
+                            aria-required="true"
+                        >
                             <option value="1">Baja (No impide el uso del equipo)</option>
                             <option value="2">Media (Falla parcial o accesorio)</option>
                             <option value="3">Alta (Equipo inoperativo / urgente)</option>
@@ -105,7 +140,7 @@ export function RegistroIncidencias() {
 
                 <div className="campo-incidencia">
                     <label className="etiqueta-incidencia" htmlFor="descripcion-incidencia">
-                        Descripción del problema:
+                        Descripción del problema <span aria-hidden="true">*</span>
                     </label>
                     <textarea
                         id="descripcion-incidencia"
@@ -114,31 +149,49 @@ export function RegistroIncidencias() {
                         minLength={3}
                         maxLength={500}
                         required
-                        placeholder="Describe detalladamente la falla presentada (mínimo 3 caracteres)"
+                        aria-required="true"
+                        aria-describedby="ayuda-descripcion"
+                        placeholder="Ej. El monitor parpadea"
+                        onChange={(e) => setCaracteres(e.target.value.length)}
                     />
+                    <small id="ayuda-descripcion">
+                        Describe detalladamente la falla (mínimo 3 caracteres). {caracteres}/500
+                    </small>
                 </div>
 
                 <button type="submit" className="boton-reportar" disabled={enviando}>
                     {enviando ? 'Registrando...' : 'Registrar incidencia'}
                 </button>
 
-                {mensaje && <p role="status">{mensaje}</p>}
+                {/* Las regiones existen siempre, para que el lector anuncie su contenido al cambiar */}
+                <div role="status">{exito && <p>{exito}</p>}</div>
+                <div role="alert">{error && <p>{error}</p>}</div>
             </form>
 
-            <section className="tarjeta-tabla-incidencias">
-                <h2 className="titulo-incidencia">Mis incidencias reportadas</h2>
+            <section className="tarjeta-tabla-incidencias" aria-labelledby="titulo-mis-incidencias">
+                <h2 id="titulo-mis-incidencias" className="titulo-incidencia">
+                    Mis incidencias reportadas
+                </h2>
 
                 <table className="tabla-incidencias">
+                    <caption className="solo-lectores">
+                        Incidencias que has reportado, de la más reciente a la más antigua
+                    </caption>
                     <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Equipo</th>
-                            <th>Descripción</th>
-                            <th>Prioridad</th>
-                            <th>Estado</th>
+                            <th scope="col">ID</th>
+                            <th scope="col">Equipo</th>
+                            <th scope="col">Descripción</th>
+                            <th scope="col">Prioridad</th>
+                            <th scope="col">Estado</th>
                         </tr>
                     </thead>
                     <tbody>
+                        {incidencias.length === 0 && (
+                            <tr>
+                                <td colSpan={5}>Aún no has reportado incidencias.</td>
+                            </tr>
+                        )}
                         {incidencias.map((inc) => (
                             <tr key={inc.inc_id}>
                                 <td>{inc.inc_id}</td>

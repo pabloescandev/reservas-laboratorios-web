@@ -39,12 +39,19 @@ export function GestionReservas() {
     const [error, setError] = useState('');
     const [exito, setExito] = useState('');
     const [busqueda, setBusqueda] = useState('');
+    const [cargando, setCargando] = useState(true);
 
     const cargarSolicitudes = useCallback(() => {
+        setCargando(true);
         listarReservas({ estado: filtroEstado })
             .then((reservas) => setSolicitudes(reservas.filter((r) => r.res_tipo === 'L').map(aSolicitud)))
-            .catch((err) => setError(err.message));
+            .catch((err) => setError(err.message))
+            .finally(() => setCargando(false));
     }, [filtroEstado]);
+
+    useEffect(() => {
+        document.title = 'Gestión de reservas - Gestión de laboratorios';
+    }, []);
 
     useEffect(() => {
         cargarSolicitudes();
@@ -69,23 +76,29 @@ export function GestionReservas() {
     return (
         <div className="contenedor-gestion-reservas">
             <div className="tarjeta-encabezado-reservas">
-                <h2 className="titulo-gestion-reservas">Solicitudes de reserva</h2>
+                <h1 className="titulo-gestion-reservas">Solicitudes de reserva</h1>
 
-                <input
-                    type="search"
-                    className="buscador-reservas"
-                    placeholder="Buscar laboratorio..."
-                    aria-label="Buscar por nombre de laboratorio"
-                    value={busqueda}
-                    onChange={(e) => setBusqueda(e.target.value)}
-                />
+                <div role="search">
+                    <label htmlFor="buscar-laboratorio" className="solo-lectores">
+                        Buscar por nombre de laboratorio
+                    </label>
+                    <input
+                        id="buscar-laboratorio"
+                        type="search"
+                        className="buscador-reservas"
+                        placeholder="Buscar laboratorio..."
+                        value={busqueda}
+                        onChange={(e) => setBusqueda(e.target.value)}
+                    />
+                </div>
 
-                <div className="filtros-reservas">
+                <div className="filtros-reservas" role="group" aria-label="Filtrar por estado">
                     {FILTROS.map((filtro) => (
                         <button
                             key={filtro.texto}
                             type="button"
                             className={`boton-filtro ${filtroEstado === filtro.codigo ? 'activo' : ''}`}
+                            aria-pressed={filtroEstado === filtro.codigo}
                             onClick={() => setFiltroEstado(filtro.codigo)}
                         >
                             {filtro.texto}
@@ -94,33 +107,36 @@ export function GestionReservas() {
                 </div>
             </div>
 
-            {error && (
-                <p className="mensaje-gestion mensaje-gestion-error" role="alert">
-                    {error}
-                </p>
-            )}
-            {exito && (
-                <p className="mensaje-gestion mensaje-gestion-exito" role="status">
-                    {exito}
-                </p>
-            )}
-
-            <div className="lista-solicitudes">
-                {solicitudesVisibles.length === 0 && (
-                    <p className="respuesta-registrada">
-                        {busqueda.trim()
-                            ? 'No hay solicitudes de ese laboratorio con este filtro.'
-                            : 'No hay solicitudes en este estado.'}
-                    </p>
-                )}
-                {solicitudesVisibles.map((solicitud) => (
-                    <SolicitudReservaItem
-                        key={solicitud.id}
-                        solicitud={solicitud}
-                        onResponder={handleResponderSolicitud}
-                    />
-                ))}
+            {/* Regiones siempre presentes, para que el lector anuncie su contenido al cambiar */}
+            <div role="alert">
+                {error && <p className="mensaje-gestion mensaje-gestion-error">{error}</p>}
             </div>
+            <div role="status">
+                {exito && <p className="mensaje-gestion mensaje-gestion-exito">{exito}</p>}
+            </div>
+
+            <section aria-labelledby="titulo-lista-solicitudes" aria-busy={cargando}>
+                <h2 id="titulo-lista-solicitudes" className="solo-lectores">
+                    Lista de solicitudes ({solicitudesVisibles.length})
+                </h2>
+
+                <div className="lista-solicitudes">
+                    {!cargando && solicitudesVisibles.length === 0 && (
+                        <p className="respuesta-registrada">
+                            {busqueda.trim()
+                                ? 'No hay solicitudes de ese laboratorio con este filtro.'
+                                : 'No hay solicitudes en este estado.'}
+                        </p>
+                    )}
+                    {solicitudesVisibles.map((solicitud) => (
+                        <SolicitudReservaItem
+                            key={solicitud.id}
+                            solicitud={solicitud}
+                            onResponder={handleResponderSolicitud}
+                        />
+                    ))}
+                </div>
+            </section>
         </div>
     );
 }

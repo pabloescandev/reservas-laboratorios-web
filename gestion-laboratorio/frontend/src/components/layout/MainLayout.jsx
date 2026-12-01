@@ -1,15 +1,6 @@
 import './MainLayout.css';
-import { useNavigate } from 'react-router';
+import { NavLink, useNavigate } from 'react-router';
 import { Notificaciones } from './Notificaciones';
-
-const RUTAS = {
-    'Gestión de usuarios': '/admin/usuarios',
-    'Gestión de laboratorios': '/admin/laboratorios',
-    'Gestión de equipos': '/admin/equipos',
-    'Gestión de reservas': '/admin/reservas',
-    'Reserva de laboratorio': '/docente/reservas',
-    'Reporte de incidencia': '/incidencias',
-};
 
 const OPCIONES_POR_ROL = {
     Administrador: [
@@ -40,56 +31,54 @@ export function MainLayout({ rol, nombreUsuario, children }) {
         navigate('/');
     }
 
-    function manejarClickLaboratorios() {
-        navigate('/inicio');
-    }
-
     return (
         <div className="pantalla-principal">
-            {/* Barra lateral */}
-            <aside className="barra-lateral">
-                <h1 className="titulo-sistema">Gestión de laboratorios</h1>
+            <a className="saltar-contenido" href="#contenido">
+                Saltar al contenido principal
+            </a>
 
-                <nav className="menu-navegacion">
-                    <button
-                        type="button"
-                        className="opcion-menu opcion-laboratorios"
-                        onClick={manejarClickLaboratorios}
-                    >
+            {/* Barra lateral */}
+            <div className="barra-lateral">
+                <p className="titulo-sistema">Gestión de laboratorios</p>
+
+                <nav className="menu-navegacion" aria-label="Menú principal">
+                    <NavLink to="/inicio" className="opcion-menu opcion-laboratorios">
                         Laboratorios
-                    </button>
+                    </NavLink>
 
                     {opciones.map(({ texto, ruta }) => (
-                        <button
-                            key={texto}
-                            type="button"
-                            className="opcion-menu"
-                            onClick={() => {
-                                if (ruta) navigate(ruta);
-                            }}
-                        >
+                        <NavLink key={ruta} to={ruta} className="opcion-menu">
                             {texto}
-                        </button>
+                        </NavLink>
                     ))}
                 </nav>
-            </aside>
+            </div>
 
             {/* Columna derecha: Barra superior + Contenido */}
             <div className="zona-derecha">
                 <header className="barra-superior">
-                    <span>{rol}</span>
+                    <span>
+                        <span className="solo-lectores">Rol: </span>
+                        {rol}
+                    </span>
 
                     <div className="perfil-usuario">
                         <Notificaciones />
-                        <span>{nombreUsuario}</span>
+                        <span>
+                            <span className="solo-lectores">Usuario: </span>
+                            {nombreUsuario}
+                        </span>
                     </div>
 
                     <button type="button" className="boton-salir" onClick={cerrarSesion}>
                         Cerrar sesión
                     </button>
+                    
                 </header>
-
-                <main className="area-contenido">{children}</main>
+                    {/* Espacio para el contenido principal */}
+                <main id="contenido" className="area-contenido" tabIndex={-1}>
+                    {children}
+                </main>
             </div>
         </div>
     );

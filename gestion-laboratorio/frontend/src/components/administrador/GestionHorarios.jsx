@@ -10,7 +10,7 @@ export function GestionHorarios() {
         { id: 3, nombre: 'Lab. de Cómputo 1' },
     ];
 
-    // Mapeo entre el texto visible y el número que guarda tu BD
+    // Mapeo entre el texto visible y el número que guarda nuestra BD
     const diasOpciones = [
         { numero: 1, nombre: 'Lunes' },
         { numero: 2, nombre: 'Martes' },
