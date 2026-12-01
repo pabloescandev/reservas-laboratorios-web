@@ -70,14 +70,20 @@ async function crearHorario({ labId, diaSemana, entrada, salida }) {
         throw crearError("La franja horaria se solapa con otra ya registrada en ese laboratorio y día", 409);
     }
 
-    const nuevoId = await horarioRepository.create({
-        labId: idLab,
-        diaSemana: dia,
-        entrada: horaEntrada,
-        salida: horaSalida,
-    });
-
-    return await horarioRepository.findById(nuevoId);
+    try {
+        const nuevoId = await horarioRepository.create({
+            labId: idLab,
+            diaSemana: dia,
+            entrada: horaEntrada,
+            salida: horaSalida,
+        });
+        return await horarioRepository.findById(nuevoId);
+    } catch (err) {
+        if (String(err.message).includes("SQLITE_CONSTRAINT")) {
+            throw crearError("No se pudo registrar la franja: verifique los datos y el laboratorio", 400);
+        }
+        throw err;
+    }
 }
 
 module.exports = {

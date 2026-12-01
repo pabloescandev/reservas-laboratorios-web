@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { listarLaboratorios } from '../../services/laboratorioService';
-import { listarHorariosPorLaboratorio } from '../../services/horarioService';
+import {
+    crearHorario,
+    listarHorariosPorLaboratorio,
+} from '../../services/horarioService';
 import { obtenerDisponibilidad } from '../../services/reservaService';
 import './GestionHorarios.css';
 
@@ -79,6 +82,8 @@ export function GestionHorarios() {
     const [agendaActual, setAgendaActual] = useState({});
     const [franjasCalendario, setFranjasCalendario] = useState([]);
     const [mensajeError, setMensajeError] = useState('');
+    const [mensajeExito, setMensajeExito] = useState('');
+    const [guardando, setGuardando] = useState(false);
 
     async function cargarLaboratorios() {
         try {
@@ -131,25 +136,47 @@ export function GestionHorarios() {
         }
     }, [labSeleccionado]);
 
-    function handleGuardarHorario(e) {
+    async function handleGuardarHorario(e) {
         e.preventDefault();
-        const datos = Object.fromEntries(new FormData(e.target).entries());
+        setMensajeError('');
+        setMensajeExito('');
 
-        if (datos.entrada >= datos.salida) {
-            alert('La hora de salida debe ser mayor que la hora de entrada.');
+        const formulario = e.currentTarget;
+        const datos = Object.fromEntries(new FormData(formulario).entries());
+
+        const idLaboratorio = Number(datos.idLaboratorio);
+        const diaSemana = Number(datos.diaSemana);
+        const entrada = String(datos.entrada || '').trim();
+        const salida = String(datos.salida || '').trim();
+
+        if (!idLaboratorio || !diaSemana || !entrada || !salida) {
+            setMensajeError('Complete laboratorio, día, hora de entrada y hora de salida.');
             return;
         }
 
-        const registroHorario = {
-            idLaboratorio: Number(datos.idLaboratorio),
-            diaSemana: Number(datos.diaSemana),
-            entrada: datos.entrada,
-            salida: datos.salida,
-            fechaBloqueo: datos.fechaBloqueo || null,
-            bloqueo: datos.bloqueo || null,
-        };
+        if (entrada >= salida) {
+            setMensajeError('La hora de salida debe ser mayor que la hora de entrada.');
+            return;
+        }
 
-        console.log('Listo para insertar en tabla Horarios:', registroHorario);
+        try {
+            setGuardando(true);
+            await crearHorario({
+                labId: idLaboratorio,
+                diaSemana,
+                entrada,
+                salida,
+            });
+
+            formulario.reset();
+            setLabSeleccionado(idLaboratorio);
+            await cargarHorariosYDisponibilidad(idLaboratorio);
+            setMensajeExito('Franja horaria registrada correctamente.');
+        } catch (err) {
+            setMensajeError(err.message || 'No se pudo registrar la franja horaria');
+        } finally {
+            setGuardando(false);
+        }
     }
 
     function obtenerNombreDia(numeroDia) {
@@ -171,6 +198,7 @@ export function GestionHorarios() {
     return (
         <div className="contenedor-horarios">
             {mensajeError && <p className="texto-ayuda">{mensajeError}</p>}
+            {mensajeExito && <p className="texto-ayuda">{mensajeExito}</p>}
 
             {/* 1. Formulario mapeado directamente a los campos de la BD */}
             <form className="tarjeta-config-horario" onSubmit={handleGuardarHorario}>
@@ -283,8 +311,12 @@ export function GestionHorarios() {
                     </div>
                 </div>
 
-                <button type="submit" className="boton-guardar-horario">
-                    Guardar configuración
+                <button
+                    type="submit"
+                    className="boton-guardar-horario"
+                    disabled={guardando}
+                >
+                    {guardando ? 'Guardando...' : 'Guardar configuración'}
                 </button>
             </form>
 
