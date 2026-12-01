@@ -4,7 +4,8 @@ const { verificarToken } = require("../middlewares/auth.middleware");
 
 const router = express.Router();
 
-router.get("/laboratorios", verificarToken, horarioController.listarHorarios);
-router.get("/laboratorios/:id", verificarToken, horarioController.obtenerHorarioPorId);
+router.get("/", verificarToken, horarioController.listarHorarios);
+router.get("/laboratorio/:labId", verificarToken, horarioController.listarHorariosPorLaboratorio);
+router.get("/:id", verificarToken, horarioController.obtenerHorarioPorId);
 
 module.exports = router;
