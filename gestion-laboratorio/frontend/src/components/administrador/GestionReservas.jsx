@@ -25,11 +25,20 @@ function aSolicitud(reserva) {
     };
 }
 
+function normalizar(texto) {
+    return String(texto ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+}
+
 export function GestionReservas() {
     const [filtroEstado, setFiltroEstado] = useState('P');
     const [solicitudes, setSolicitudes] = useState([]);
     const [error, setError] = useState('');
     const [exito, setExito] = useState('');
+    const [busqueda, setBusqueda] = useState('');
 
     const cargarSolicitudes = useCallback(() => {
         listarReservas({ estado: filtroEstado })
@@ -53,10 +62,23 @@ export function GestionReservas() {
         }
     }
 
+    const solicitudesVisibles = solicitudes.filter((s) =>
+        normalizar(s.laboratorio).includes(normalizar(busqueda))
+    );
+
     return (
         <div className="contenedor-gestion-reservas">
             <div className="tarjeta-encabezado-reservas">
                 <h2 className="titulo-gestion-reservas">Solicitudes de reserva</h2>
+
+                <input
+                    type="search"
+                    className="buscador-reservas"
+                    placeholder="Buscar laboratorio..."
+                    aria-label="Buscar por nombre de laboratorio"
+                    value={busqueda}
+                    onChange={(e) => setBusqueda(e.target.value)}
+                />
 
                 <div className="filtros-reservas">
                     {FILTROS.map((filtro) => (
@@ -84,8 +106,14 @@ export function GestionReservas() {
             )}
 
             <div className="lista-solicitudes">
-                {solicitudes.length === 0 && <p className="respuesta-registrada">No hay solicitudes en este estado.</p>}
-                {solicitudes.map((solicitud) => (
+                {solicitudesVisibles.length === 0 && (
+                    <p className="respuesta-registrada">
+                        {busqueda.trim()
+                            ? 'No hay solicitudes de ese laboratorio con este filtro.'
+                            : 'No hay solicitudes en este estado.'}
+                    </p>
+                )}
+                {solicitudesVisibles.map((solicitud) => (
                     <SolicitudReservaItem
                         key={solicitud.id}
                         solicitud={solicitud}
