@@ -24,7 +24,7 @@ export function GestionEquipos() {
     const [mensajeExito, setMensajeExito] = useState('');
     const [idBusqueda, setIdBusqueda] = useState('');
     const [filtroCodigo, setFiltroCodigo] = useState('');
-    const [seleccionPorIdActiva, setSeleccionPorIdActiva] = useState(false);
+    const [filtroLabId, setFiltroLabId] = useState('');
     const [formEdicion, setFormEdicion] = useState({
         equ_codigo: '',
         equ_tipo: '',
@@ -32,11 +32,12 @@ export function GestionEquipos() {
         lab_id: '',
     });
 
-    async function cargarEquipos() {
+    async function cargarEquipos(labId = filtroLabId) {
         setCargando(true);
         setMensajeError('');
         try {
-            const data = await listarEquipos();
+            const filtros = labId ? { labId: Number(labId) } : {};
+            const data = await listarEquipos(filtros);
             setEquipos(Array.isArray(data) ? data : []);
         } catch (err) {
             setMensajeError(err.message || 'No se pudieron cargar los equipos');
@@ -56,9 +57,23 @@ export function GestionEquipos() {
     }
 
     useEffect(() => {
-        cargarEquipos();
         cargarLaboratorios();
     }, []);
+
+    useEffect(() => {
+        cargarEquipos(filtroLabId);
+    }, [filtroLabId]);
+
+    const equiposFiltrados = equipos.filter((equipo) => {
+        const coincideCodigo = (equipo.equ_codigo ?? '')
+            .toLowerCase()
+            .includes(filtroCodigo.trim().toLowerCase());
+
+        const coincideLab =
+            !filtroLabId || Number(equipo.lab_id) === Number(filtroLabId);
+
+        return coincideCodigo && coincideLab;
+    });
 
     function obtenerNombreLaboratorio(labId) {
         const lab = laboratoriosDisponibles.find((item) => Number(item.id) === Number(labId));
@@ -113,7 +128,7 @@ export function GestionEquipos() {
             await crearEquipo(nuevoEquipo);
             setMensajeExito('Equipo registrado correctamente');
             form.reset();
-            await cargarEquipos();
+            await cargarEquipos(filtroLabId);
         } catch (err) {
             setMensajeError(err.message || 'No se pudo registrar el equipo');
         }
@@ -137,7 +152,7 @@ export function GestionEquipos() {
                 lab_id: Number(formEdicion.lab_id),
             });
             setMensajeExito('Equipo actualizado correctamente');
-            await cargarEquipos();
+            await cargarEquipos(filtroLabId);
         } catch (err) {
             setMensajeError(err.message || 'No se pudo actualizar el equipo');
         }
@@ -362,20 +377,26 @@ export function GestionEquipos() {
                     </div>
 
                     <div className="controles-filtro-equipos">
-                        <button
-                            type="button"
-                            role="switch"
-                            aria-checked={seleccionPorIdActiva}
-                            className={`boton-toggle-id ${seleccionPorIdActiva ? 'activo' : ''}`}
-                            onClick={() => setSeleccionPorIdActiva((prev) => !prev)}
+                        <select
+                            aria-label="Filtrar equipos por laboratorio"
+                            className="selector-equipo filtro-lab-equipo"
+                            value={filtroLabId}
+                            onChange={(e) => setFiltroLabId(e.target.value)}
                         >
-                            Seleccionar por ID
-                        </button>
+                            <option value="">Todos los laboratorios</option>
+                            {laboratoriosDisponibles.map((lab) => (
+                                <option key={lab.id} value={lab.id}>
+                                    {lab.nombre}
+                                </option>
+                            ))}
+                        </select>
                     </div>
                 </div>
 
                 {cargando ? (
                     <p>Cargando equipos...</p>
+                ) : equiposFiltrados.length === 0 ? (
+                    <p>No se encontraron equipos con los filtros seleccionados.</p>
                 ) : (
                     <table className="tabla-equipos">
                         <thead>
@@ -388,7 +409,7 @@ export function GestionEquipos() {
                             </tr>
                         </thead>
                         <tbody>
-                            {equipos.map((equipo) => (
+                            {equiposFiltrados.map((equipo) => (
                                 <tr key={equipo.equ_id}>
                                     <td>{equipo.equ_id}</td>
                                     <td>
