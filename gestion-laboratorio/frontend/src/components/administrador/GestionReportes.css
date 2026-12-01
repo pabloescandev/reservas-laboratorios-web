@@ -1,3 +1,82 @@
-.reportes { display: flex; flex-direction: column; gap: 24px; }
-.reportes table { width: 100%; border-collapse: collapse; }
-.reportes th, .reportes td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
+.reportes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 24px;
+    align-items: start;
+}
+
+/* Cada sección es una tarjeta */
+.reportes section {
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    overflow-x: auto;
+}
+
+.reportes h2 {
+    margin: 0 0 16px;
+    padding-left: 12px;
+    border-left: 4px solid #2563eb;
+    font-size: 18px;
+    color: #111827;
+}
+
+.reportes table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.reportes th {
+    padding: 10px 12px;
+    background: #f3f4f6;
+    color: #4b5563;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: left;
+}
+
+.reportes th:first-child { border-radius: 8px 0 0 8px; }
+.reportes th:last-child  { border-radius: 0 8px 8px 0; }
+
+.reportes td {
+    padding: 12px;
+    border-bottom: 1px solid #eef0f3;
+    color: #374151;
+    text-align: left;
+}
+
+.reportes tbody tr:last-child td { border-bottom: none; }
+.reportes tbody tr:hover { background: #f9fafb; }
+
+/* Última columna (los totales) como etiqueta */
+.reportes td:last-child {
+    width: 1%;
+    white-space: nowrap;
+    font-weight: bold;
+    text-align: center;
+}
+
+.reportes section:first-of-type td:last-child {
+    color: #1d4ed8;
+    background: #eff6ff;
+}
+
+.reportes section:last-of-type td:last-child {
+    color: #92400e;
+    background: #fef3c7;
+}
+
+.reportes th:last-child { text-align: center; }
+
+/* Mensaje de error */
+.reportes [role="alert"] {
+    grid-column: 1 / -1;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #fee2e2;
+    color: #991b1b;
+}
