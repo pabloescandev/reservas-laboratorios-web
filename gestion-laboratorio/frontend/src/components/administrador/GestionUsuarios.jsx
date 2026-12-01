@@ -1,211 +1,295 @@
-import { useEffect, useState } from 'react';
 import './GestionUsuarios.css';
 
-const API = 'http://localhost:3001/api';
-const ROLES = { A: 'Admin', D: 'Docente', E: 'Estudiante' };
-const ESTADOS = { 1: 'Activo', 0: 'Inactivo' };
-
-async function pedir(ruta, opciones = {}) {
-    const res = await fetch(`${API}${ruta}`, {
-        ...opciones,
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-    });
-    const datos = await res.json().catch(() => null);
-    if (!res.ok) throw new Error(datos?.error ?? `Error ${res.status}`);
-    return datos;
-}
-
-// Campo de texto con su etiqueta
-function Campo({ id, etiqueta, ...props }) {
-    return (
-        <div className="campo campo-ancho">
-            <label className="etiqueta" htmlFor={id}>{etiqueta}</label>
-            <input id={id} className="caja-texto" {...props} />
-        </div>
-    );
-}
-
-// Lista desplegable a partir de un objeto { valor: texto }
-function Lista({ id, etiqueta, opciones, ...props }) {
-    return (
-        <div className="campo campo-rol">
-            <label className="etiqueta" htmlFor={id}>{etiqueta}</label>
-            <select id={id} className="lista-opciones" {...props}>
-                {Object.entries(opciones).map(([valor, texto]) => (
-                    <option key={valor} value={valor}>{texto}</option>
-                ))}
-            </select>
-        </div>
-    );
-}
-
-const soloLetras = {
-    type: 'text',
-    minLength: 3,
-    pattern: '[A-Za-zÁÉÍÓÚáéíóúÑñ\\s]{3,}',
-    title: 'Ingresa al menos 3 letras (sin números)',
-};
-
 export function GestionUsuarios() {
-    const [usuarios, setUsuarios] = useState([]);
-    const [mensaje, setMensaje] = useState('');
-    const [enviando, setEnviando] = useState(false);
-    const [idBuscado, setIdBuscado] = useState('');
-    const [edicion, setEdicion] = useState(null);
-    const [mensajeEdicion, setMensajeEdicion] = useState('');
+    // Datos de ejemplo 
+    const usuariosEjemplo = [
+        {
+            idUsuario: '01',
+            nombreUsuario: 'jabril',
+            nombres: 'Juan Jose',
+            apellidos: 'Abril',
+            rol: 'Estudiante',
+            estado: 'Activo',
+            fechaCreacion: '2026-11-20',
+        },
+        {
+            idUsuario: '02',
+            nombreUsuario: 'ney11',
+            nombres: 'Neymar',
+            apellidos: 'Junior',
+            rol: 'Docente',
+            estado: 'Activo',
+            fechaCreacion: '2026-11-22',
+        },
+    ];
 
-
-    async function cargarUsuarios() {
-        try {
-            setUsuarios(await pedir('/usuarios'));
-        } catch (err) {
-            setMensaje(`No se cargaron los usuarios: ${err.message}`);
-        }
-    }
-
-    useEffect(() => {
-        cargarUsuarios();
-    }, []);
-
-    async function handleCrearUsuario(e) {
+    function handleCrearUsuario(e) {
         e.preventDefault();
-        const formulario = e.target;
-        const nuevoUsuario = Object.fromEntries(new FormData(formulario));
-        setMensaje('');
-        setEnviando(true);
-
-        try {
-            await pedir('/usuarios', { method: 'POST', body: JSON.stringify(nuevoUsuario) });
-            formulario.reset();
-            setMensaje('Usuario creado correctamente');
-            await cargarUsuarios();
-        } catch (err) {
-            setMensaje(err.message);
-        } finally {
-            setEnviando(false);
-        }
+        // si el formulario llega aqui, ya paso todas las validaciones nativas
+        const datos = new FormData(e.target);
+        const nuevoUsuario = Object.fromEntries(datos.entries());
+        console.log('Listo para enviar al backend:', nuevoUsuario);
     }
 
-    async function buscarUsuario() {
-        setMensajeEdicion('');
-        setEdicion(null);
-        if (!idBuscado) return setMensajeEdicion('Ingresa un ID');
-        try {
-            const u = await pedir(`/usuarios/${idBuscado}`);
-            setEdicion({
-                id: u.usu_id, correo: u.usu_correo, password: '', rol: u.usu_rol,
-                nombres: u.usu_nombres, apellidos: u.usu_apellidos, estado: u.usu_estado,
-            });
-        } catch (err) {
-            setMensajeEdicion(err.message);
-        }
+    function handleBuscarUsuario() {
+        // Aquí va la búsqueda por idUsuario
     }
 
-    // Propiedades comunes de cada campo editable
-    function enlazar(campo) {
-        return {
-            value: edicion?.[campo] ?? '',
-            disabled: !edicion,
-            onChange: (e) => setEdicion({ ...edicion, [campo]: e.target.value }),
-        };
-    }
-
-    async function handleActualizarUsuario(e) {
+    function handleActualizarUsuario(e) {
         e.preventDefault();
-        if (!edicion) return;
-        try {
-            await pedir(`/usuarios/${edicion.id}`, { method: 'PUT', body: JSON.stringify(edicion) });
-            setEdicion({ ...edicion, password: '' });
-            setMensajeEdicion('Usuario actualizado correctamente');
-            await cargarUsuarios();
-        } catch (err) {
-            setMensajeEdicion(err.message);
-        }
+        const datos = new FormData(e.target);
+        const usuarioActualizado = Object.fromEntries(datos.entries());
+        console.log('Datos actualizados:', usuarioActualizado);
     }
 
     return (
         <div className="contenedor-gestion">
-            {/* 1. Registrar */}
+            {/* 1. Tarjeta Registrar nuevo usuario */}
             <form className="tarjeta-formulario" onSubmit={handleCrearUsuario}>
                 <h2 className="titulo-formulario">Registrar nuevo usuario</h2>
 
                 <div className="fila-doble">
-                    <Campo id="correo" name="correo" etiqueta="Correo:" type="email" required />
-                    <Lista id="rol" name="rol" etiqueta="Rol:" opciones={ROLES} defaultValue="E" />
+                    <div className="campo campo-ancho">
+                        <label className="etiqueta" htmlFor="nombreUsuario">
+                            Nombre de usuario:
+                        </label>
+                        <input
+                            id="nombreUsuario"
+                            name="nombreUsuario"
+                            type="text"
+                            className="caja-texto"
+                            minLength={3}
+                            required
+                            placeholder="Ej. jabril"
+                        />
+                    </div>
+
+                    <div className="campo campo-rol">
+                        <label className="etiqueta" htmlFor="rol">
+                            Rol:
+                        </label>
+                        <select id="rol" name="rol" className="lista-opciones" required>
+                            <option value="estudiante">Estudiante</option>
+                            <option value="docente">Docente</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
                 </div>
 
-                <Campo id="password" name="password" etiqueta="Contraseña:" type="password"
-                    minLength={3} autoComplete="new-password" required />
+                <div className="campo">
+                    <label className="etiqueta" htmlFor="contrasena">
+                        Contraseña:
+                    </label>
+                    <input
+                        id="contrasena"
+                        name="contrasena"
+                        type="password"
+                        className="caja-texto"
+                        minLength={3}
+                        required
+                        placeholder="Mínimo 3 caracteres"
+                    />
+                </div>
 
                 <div className="fila-doble">
-                    <Campo id="nombres" name="nombres" etiqueta="Nombres:" {...soloLetras} required />
-                    <Campo id="apellidos" name="apellidos" etiqueta="Apellidos:" {...soloLetras} required />
+                    <div className="campo campo-ancho">
+                        <label className="etiqueta" htmlFor="nombres">
+                            Nombres:
+                        </label>
+                        <input
+                            id="nombres"
+                            name="nombres"
+                            type="text"
+                            className="caja-texto"
+                            minLength={3}
+                            pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]{3,}"
+                            title="Ingresa al menos 3 letras (sin números)"
+                            required
+                        />
+                    </div>
+
+                    <div className="campo campo-ancho">
+                        <label className="etiqueta" htmlFor="apellidos">
+                            Apellidos:
+                        </label>
+                        <input
+                            id="apellidos"
+                            name="apellidos"
+                            type="text"
+                            className="caja-texto"
+                            minLength={3}
+                            pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]{3,}"
+                            title="Ingresa al menos 3 letras (sin números)"
+                            required
+                        />
+                    </div>
                 </div>
 
-                <button type="submit" className="boton-crear" disabled={enviando}>
-                    {enviando ? 'Creando...' : 'Crear usuario'}
+                <button type="submit" className="boton-crear">
+                    Crear usuario
                 </button>
-                {mensaje && <p role="status">{mensaje}</p>}
             </form>
 
-            {/* 2. Modificar: desactivado porque el backend aún no permite actualizar */}
-            <form className="tarjeta-formulario tarjeta-modificar" onSubmit={handleActualizarUsuario}>
+            {/* 2. Tarjeta Modificar usuario */}
+            <form
+                className="tarjeta-formulario tarjeta-modificar"
+                onSubmit={handleActualizarUsuario}
+            >
                 <h2 className="titulo-formulario">Modificar usuario</h2>
 
                 <div className="fila-busqueda">
-                    <Campo id="buscar-id" etiqueta="ID de usuario:" type="number" min={1}
-                        value={idBuscado}
-                        onChange={(e) => { setIdBuscado(e.target.value); setEdicion(null); }}
-                        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); buscarUsuario(); } }} />
-                    <button type="button" className="boton-accion" onClick={buscarUsuario}>Buscar usuario</button>
+                    <div className="campo campo-ancho">
+                        <label className="etiqueta" htmlFor="buscar-id">
+                            ID de usuario:
+                        </label>
+                        <input
+                            id="buscar-id"
+                            name="idUsuario"
+                            type="number"
+                            min={1}
+                            className="caja-texto"
+                            required
+                            placeholder="Ej. 1"
+                        />
+                    </div>
+
+                    <button
+                        type="button"
+                        className="boton-accion"
+                        onClick={handleBuscarUsuario}
+                    >
+                        Buscar usuario
+                    </button>
                 </div>
 
                 <div className="fila-doble">
-                    <Campo id="editar-correo" etiqueta="Correo:" type="email" required {...enlazar('correo')} />
-                    <Lista id="editar-rol" etiqueta="Rol:" opciones={ROLES} {...enlazar('rol')} />
+                    <div className="campo campo-ancho">
+                        <label className="etiqueta" htmlFor="editar-nombreUsuario">
+                            Nombre de usuario:
+                        </label>
+                        <input
+                            id="editar-nombreUsuario"
+                            name="nombreUsuario"
+                            type="text"
+                            className="caja-texto"
+                            minLength={3}
+                            required
+                        />
+                    </div>
+
+                    <div className="campo campo-rol">
+                        <label className="etiqueta" htmlFor="editar-rol">
+                            Rol:
+                        </label>
+                        <select
+                            id="editar-rol"
+                            name="rol"
+                            className="lista-opciones"
+                            required
+                        >
+                            <option value="estudiante">Estudiante</option>
+                            <option value="docente">Docente</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div className="fila-doble">
-                    <Campo id="editar-password" etiqueta="Nueva contraseña:" type="password" minLength={3}
-                        autoComplete="new-password" placeholder="Dejar vacío para no cambiar" {...enlazar('password')} />
-                    <Lista id="editar-estado" etiqueta="Estado:" opciones={ESTADOS} {...enlazar('estado')} />
+                    <div className="campo campo-ancho">
+                        <label className="etiqueta" htmlFor="editar-contrasena">
+                            Nueva contraseña:
+                        </label>
+                        <input
+                            id="editar-contrasena"
+                            name="contrasena"
+                            type="password"
+                            className="caja-texto"
+                            minLength={3}
+                            placeholder="Dejar vacío para no cambiar"
+                        />
+                    </div>
+
+                    <div className="campo campo-rol">
+                        <label className="etiqueta" htmlFor="editar-estado">
+                            Estado:
+                        </label>
+                        <select
+                            id="editar-estado"
+                            name="estado"
+                            className="lista-opciones"
+                            required
+                        >
+                            <option value="activo">Activo</option>
+                            <option value="inactivo">Inactivo</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div className="fila-doble">
-                    <Campo id="editar-nombres" etiqueta="Nombres:" {...soloLetras} required {...enlazar('nombres')} />
-                    <Campo id="editar-apellidos" etiqueta="Apellidos:" {...soloLetras} required {...enlazar('apellidos')} />
+                    <div className="campo campo-ancho">
+                        <label className="etiqueta" htmlFor="editar-nombres">
+                            Nombres:
+                        </label>
+                        <input
+                            id="editar-nombres"
+                            name="nombres"
+                            type="text"
+                            className="caja-texto"
+                            minLength={3}
+                            pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]{3,}"
+                            title="Ingresa al menos 3 letras (sin números)"
+                            required
+                        />
+                    </div>
+
+                    <div className="campo campo-ancho">
+                        <label className="etiqueta" htmlFor="editar-apellidos">
+                            Apellidos:
+                        </label>
+                        <input
+                            id="editar-apellidos"
+                            name="apellidos"
+                            type="text"
+                            className="caja-texto"
+                            minLength={3}
+                            pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]{3,}"
+                            title="Ingresa al menos 3 letras (sin números)"
+                            required
+                        />
+                    </div>
                 </div>
 
-                <button type="submit" className="boton-accion boton-derecha" disabled={!edicion}>
+                <button type="submit" className="boton-accion boton-derecha">
                     Actualizar datos
                 </button>
-                {mensajeEdicion && <p role="status">{mensajeEdicion}</p>}
             </form>
 
-            {/* 3. Tabla */}
+            {/* 3. Tarjeta Tabla de usuarios */}
             <section className="tarjeta-tabla">
                 <h2 className="titulo-formulario">Usuarios del sistema</h2>
 
                 <table className="tabla-usuarios">
                     <thead>
                         <tr>
-                            <th>ID</th><th>Correo</th><th>Nombres</th><th>Apellidos</th>
-                            <th>Rol</th><th>Estado</th><th>Fecha creación</th>
+                            <th>ID</th>
+                            <th>Usuario</th>
+                            <th>Nombres</th>
+                            <th>Apellidos</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th>Fecha creación</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {usuarios.map((u) => (
-                            <tr key={u.usu_id}>
-                                <td>{u.usu_id}</td>
-                                <td>{u.usu_correo}</td>
-                                <td>{u.usu_nombres}</td>
-                                <td>{u.usu_apellidos}</td>
-                                <td>{ROLES[u.usu_rol]}</td>
-                                <td>{ESTADOS[u.usu_estado]}</td>
-                                <td>{u.usu_fecha_creacion?.slice(0, 10)}</td>
+                        {usuariosEjemplo.map((usuario) => (
+                            <tr key={usuario.idUsuario}>
+                                <td>{usuario.idUsuario}</td>
+                                <td>{usuario.nombreUsuario}</td>
+                                <td>{usuario.nombres}</td>
+                                <td>{usuario.apellidos}</td>
+                                <td>{usuario.rol}</td>
+                                <td>{usuario.estado}</td>
+                                <td>{usuario.fechaCreacion}</td>
                             </tr>
                         ))}
                     </tbody>

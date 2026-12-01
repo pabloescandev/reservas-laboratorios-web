@@ -1,78 +1,58 @@
 import './RegistroIncidencias.css';
-import { useEffect, useState } from 'react';
-import { ESTADOS_INCIDENCIA } from './EstadosIncidencia';
-
-const API = 'http://localhost:3001/api';
-
-const CLASES_ESTADO = {
-    A: 'estado-pendiente-inc',
-    P: 'estado-proceso-inc',
-    R: 'estado-atendida',
-};
-
-async function pedir(ruta, opciones = {}) {
-    const res = await fetch(`${API}${ruta}`, {
-        ...opciones,
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-    });
-    const datos = await res.json().catch(() => null);
-    if (!res.ok) throw new Error(datos?.error ?? `Error ${res.status}`);
-    return datos;
-}
 
 export function RegistroIncidencias() {
-    const [equipos, setEquipos] = useState([]);
-    const [incidencias, setIncidencias] = useState([]);
-    const [mensaje, setMensaje] = useState('');
-    const [enviando, setEnviando] = useState(false);
+    // Equipos traídos desde la BD mostrando su código y laboratorio
+    const equiposBD = [
+        { id: 1, codigo: 'EQ-PC01', laboratorio: 'Lab. de Redes y Telemática' },
+        { id: 2, codigo: 'EQ-OSC04', laboratorio: 'Lab. de Electrónica Digital' },
+        { id: 3, codigo: 'EQ-RTR02', laboratorio: 'Lab. de Redes y Telemática' },
+    ];
 
-    useEffect(() => {
-        pedir('/equipos')
-            .then(setEquipos)
-            .catch((err) => setMensaje(`No se cargaron los equipos: ${err.message}`));
+    // Datos de ejemplo alineados con los atributos de tu tabla Incidencias
+    const incidenciasEjemplo = [
+        {
+            id: '01',
+            codigoEquipo: 'EQ-PC01',
+            descripcion: 'El monitor parpadea y el puerto HDMI no da señal de video.',
+            prioridad: 3,
+            estado: 'Pendiente',
+        },
+        {
+            id: '02',
+            codigoEquipo: 'EQ-OSC04',
+            descripcion: 'Falta una punta de prueba del canal 2.',
+            prioridad: 2,
+            estado: 'Atendida',
+        },
+    ];
 
-        pedir('/incidencias/mias')
-            .then(setIncidencias)
-            .catch((err) => setMensaje(`No se cargaron las incidencias: ${err.message}`));
-    }, []);
-
-    async function handleReportarIncidencia(e) {
+    function handleReportarIncidencia(e) {
         e.preventDefault();
-        const formulario = e.target;
-        const datos = new FormData(formulario);
-        setMensaje('');
-        setEnviando(true);
+        const datos = new FormData(e.target);
 
-        try {
-            const creada = await pedir('/incidencias', {
-                method: 'POST',
-                body: JSON.stringify({
-                    idEquipo: Number(datos.get('idEquipo')),
-                    prioridad: Number(datos.get('prioridad')),
-                    descripcion: datos.get('descripcion'),
-                }),
-            });
-            setIncidencias((anteriores) => [creada, ...anteriores]);
-            formulario.reset();
-            setMensaje('Incidencia registrada correctamente');
-        } catch (err) {
-            setMensaje(err.message);
-        } finally {
-            setEnviando(false);
-        }
+        const nuevaIncidencia = {
+            idEquipo: Number(datos.get('idEquipo')),
+            prioridad: Number(datos.get('prioridad')),
+            descripcion: datos.get('descripcion'),
+            // idUsuario sale de la sesión activa y estado nace como "Pendiente" en el backend
+        };
+
+        console.log('Incidencia lista para enviar al backend:', nuevaIncidencia);
     }
 
     function renderizarPrioridad(nivel) {
-        if (nivel === 3) return <span className="badge-incidencia prioridad-alta">Alta (3)</span>;
-        if (nivel === 2) return <span className="badge-incidencia prioridad-media">Media (2)</span>;
+        if (nivel === 3) {
+            return <span className="badge-incidencia prioridad-alta">Alta (3)</span>;
+        }
+        if (nivel === 2) {
+            return <span className="badge-incidencia prioridad-media">Media (2)</span>;
+        }
         return <span className="badge-incidencia prioridad-baja">Baja (1)</span>;
     }
 
     return (
         <div className="contenedor-incidencias">
+            {/* 1. Formulario reutilizable para reportar fallas */}
             <form className="tarjeta-incidencia" onSubmit={handleReportarIncidencia}>
                 <h2 className="titulo-incidencia">Reportar incidencia de equipo</h2>
 
@@ -81,21 +61,35 @@ export function RegistroIncidencias() {
                         <label className="etiqueta-incidencia" htmlFor="equipo-incidencia">
                             Equipo reportado:
                         </label>
-                        <select id="equipo-incidencia" name="idEquipo" className="selector-incidencia" required>
+                        <select
+                            id="equipo-incidencia"
+                            name="idEquipo"
+                            className="selector-incidencia"
+                            required
+                        >
                             <option value="">Selecciona el código del equipo...</option>
-                            {equipos.map((eq) => (
-                                <option key={eq.equ_id} value={eq.equ_id}>
-                                    {eq.equ_codigo} — {eq.equ_tipo}
+                            {equiposBD.map((eq) => (
+                                <option key={eq.id} value={eq.id}>
+                                    {eq.codigo} — {eq.laboratorio}
                                 </option>
                             ))}
                         </select>
                     </div>
 
                     <div className="campo-incidencia">
-                        <label className="etiqueta-incidencia" htmlFor="prioridad-incidencia">
+                        <label
+                            className="etiqueta-incidencia"
+                            htmlFor="prioridad-incidencia"
+                        >
                             Nivel de prioridad:
                         </label>
-                        <select id="prioridad-incidencia" name="prioridad" className="selector-incidencia" defaultValue="2" required>
+                        <select
+                            id="prioridad-incidencia"
+                            name="prioridad"
+                            className="selector-incidencia"
+                            defaultValue="2"
+                            required
+                        >
                             <option value="1">Baja (No impide el uso del equipo)</option>
                             <option value="2">Media (Falla parcial o accesorio)</option>
                             <option value="3">Alta (Equipo inoperativo / urgente)</option>
@@ -104,7 +98,10 @@ export function RegistroIncidencias() {
                 </div>
 
                 <div className="campo-incidencia">
-                    <label className="etiqueta-incidencia" htmlFor="descripcion-incidencia">
+                    <label
+                        className="etiqueta-incidencia"
+                        htmlFor="descripcion-incidencia"
+                    >
                         Descripción del problema:
                     </label>
                     <textarea
@@ -112,19 +109,17 @@ export function RegistroIncidencias() {
                         name="descripcion"
                         className="area-descripcion"
                         minLength={3}
-                        maxLength={500}
                         required
                         placeholder="Describe detalladamente la falla presentada (mínimo 3 caracteres)"
                     />
                 </div>
 
-                <button type="submit" className="boton-reportar" disabled={enviando}>
-                    {enviando ? 'Registrando...' : 'Registrar incidencia'}
+                <button type="submit" className="boton-reportar">
+                    Registrar incidencia
                 </button>
-
-                {mensaje && <p role="status">{mensaje}</p>}
             </form>
 
+            {/* 2. Historial de incidencias reportadas por el usuario */}
             <section className="tarjeta-tabla-incidencias">
                 <h2 className="titulo-incidencia">Mis incidencias reportadas</h2>
 
@@ -139,17 +134,22 @@ export function RegistroIncidencias() {
                         </tr>
                     </thead>
                     <tbody>
-                        {incidencias.map((inc) => (
-                            <tr key={inc.inc_id}>
-                                <td>{inc.inc_id}</td>
+                        {incidenciasEjemplo.map((inc) => (
+                            <tr key={inc.id}>
+                                <td>{inc.id}</td>
                                 <td>
-                                    <span className="codigo-equipo-tag">{inc.equ_codigo}</span>
+                                    <span className="codigo-equipo-tag">{inc.codigoEquipo}</span>
                                 </td>
-                                <td>{inc.inc_descripcion}</td>
-                                <td>{renderizarPrioridad(inc.inc_prioridad)}</td>
+                                <td>{inc.descripcion}</td>
+                                <td>{renderizarPrioridad(inc.prioridad)}</td>
                                 <td>
-                                    <span className={`badge-incidencia ${CLASES_ESTADO[inc.inc_estado]}`}>
-                                        {ESTADOS_INCIDENCIA[inc.inc_estado]}
+                                    <span
+                                        className={`badge-incidencia ${inc.estado === 'Atendida'
+                                                ? 'estado-atendida'
+                                                : 'estado-pendiente-inc'
+                                            }`}
+                                    >
+                                        {inc.estado}
                                     </span>
                                 </td>
                             </tr>
