@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './LoginPage.css';
 import { useNavigate } from 'react-router';
 
@@ -6,6 +6,11 @@ export function LoginPage() {
     const [mensaje, setMensaje] = useState('');
     const [cargando, setCargando] = useState(false);
     const navigate = useNavigate();
+    const campoCorreo = useRef(null);
+
+    useEffect(() => {
+        document.title = 'Iniciar sesión - Gestión de laboratorios';
+    }, []);
 
     async function handleLogin(e) {
         e.preventDefault();
@@ -26,6 +31,7 @@ export function LoginPage() {
 
             if (!res.ok) {
                 setMensaje(respuesta.error);
+                campoCorreo.current?.focus();
                 return;
             }
 
@@ -41,22 +47,42 @@ export function LoginPage() {
     }
 
     return (
-        <div className="login-contenedor">
-            <form className="login-tarjeta" onSubmit={handleLogin}>
+        <main className="login-contenedor">
+            <form className="login-tarjeta" onSubmit={handleLogin} aria-busy={cargando}>
                 <h1>Gestión de Laboratorios</h1>
 
                 <label htmlFor="correo">Correo</label>
-                <input id="correo" name="correo" type="email" autoComplete="username" required />
+                <input
+                    ref={campoCorreo}
+                    id="correo"
+                    name="correo"
+                    type="email"
+                    autoComplete="username"
+                    aria-describedby={mensaje ? 'login-error' : undefined}
+                    aria-invalid={mensaje ? true : undefined}
+                    required
+                />
 
                 <label htmlFor="contrasena">Contraseña</label>
-                <input id="contrasena" name="contrasena" type="password" autoComplete="current-password" required />
+                <input
+                    id="contrasena"
+                    name="contrasena"
+                    type="password"
+                    autoComplete="current-password"
+                    aria-describedby={mensaje ? 'login-error' : undefined}
+                    aria-invalid={mensaje ? true : undefined}
+                    required
+                />
 
                 <button type="submit" disabled={cargando}>
                     {cargando ? 'Ingresando...' : 'Iniciar sesión'}
                 </button>
 
-                {mensaje && <p role="status">{mensaje}</p>}
+                {/* El contenedor siempre existe, para que el lector anuncie el error al aparecer */}
+                <div role="alert">
+                    {mensaje && <p id="login-error">{mensaje}</p>}
+                </div>
             </form>
-        </div>
+        </main>
     );
 }

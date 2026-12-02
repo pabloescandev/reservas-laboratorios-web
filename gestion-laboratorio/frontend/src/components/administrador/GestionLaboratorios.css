@@ -83,33 +83,41 @@
 .caja-lab:focus,
 .selector-lab:focus,
 .area-software:focus {
-  outline: none;
   background-color: #ffffff;
-  border-color: #0891b2;
-  box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.15);
+  border-color: #0e7490;
+  border: 1px solid #64748b;
 }
 
 .boton-guardar-lab,
 .boton-secundario-lab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
-  height: 44px;
+  height: 42px;
   margin-top: 4px;
-  background-color: #0891b2;
-  border: none;
-  border-radius: 8px;
-  padding: 0 20px;
-  font-size: 15px;
+  padding: 0 22px;
+  background-color: #0e7490;
+  border: 1px solid #0e7490;
+  border-radius: 10px;
+  font-size: 14px;
   font-weight: 600;
   font-family: inherit;
+  letter-spacing: 0.02em;
   color: #ffffff;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.1s ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 }
 
 .boton-guardar-lab:hover,
 .boton-secundario-lab:hover {
-  background-color: #0e7490;
+  background-color: #155e75;
+  border-color: #155e75;
+  box-shadow: 0 4px 12px rgba(14, 116, 144, 0.3);
 }
+
 
 .boton-guardar-lab:active,
 .boton-secundario-lab:active {
@@ -164,13 +172,13 @@
 }
 
 .enlace-foto {
-  color: #0891b2;
+  color: #0e7490;            
   font-weight: 500;
-  text-decoration: none;
+  text-decoration: underline;  
 }
 
 .enlace-foto:hover {
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 .estado-lab {
@@ -240,4 +248,20 @@
   .tarjeta-tabla-labs {
     grid-column: 1 / -1;
   }
+}
+
+.ayuda-lab {
+  margin: 0;
+  font-size: 13px;
+  color: #475569;
+}
+
+.caja-lab:focus-visible,
+.selector-lab:focus-visible,
+.area-software:focus-visible,
+.boton-guardar-lab:focus-visible,
+.boton-secundario-lab:focus-visible,
+.enlace-foto:focus-visible {
+  outline: 3px solid #0e7490;
+  outline-offset: 2px;
 }

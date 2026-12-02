@@ -234,3 +234,15 @@
     background-color: #dbeafe;
     color: #1e40af;
 }
+
+.titulo-equipo-inc {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+}
+
+.boton-filtro-inc:focus-visible,
+.boton-marcar-atendida:focus-visible {
+    outline: 3px solid #0e7490;
+    outline-offset: 2px;
+}

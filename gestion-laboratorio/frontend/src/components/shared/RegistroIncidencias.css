@@ -73,36 +73,29 @@
   min-height: 90px;
 }
 
-.selector-incidencia:focus,
-.area-descripcion:focus {
-  outline: none;
+.selector-incidencia:focus-visible,
+.area-descripcion:focus-visible {
+  outline: 3px solid #0e7490;
+  outline-offset: 2px;
   background-color: #ffffff;
-  border-color: #0891b2;
-  box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.15);
+  border-color: #0e7490;
 }
 
 .boton-reportar {
-  width: 100%;
-  height: 44px;
-  margin-top: 4px;
-  background-color: #0891b2;
-  border: none;
-  border-radius: 8px;
-  padding: 0 24px;
-  font-size: 15px;
-  font-weight: 600;
-  font-family: inherit;
-  color: #ffffff;
-  cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.1s ease;
+  background-color: #0e7490;   /* antes #0891b2 */
 }
 
 .boton-reportar:hover {
-  background-color: #0e7490;
+  background-color: #155e75;   /* antes #0e7490 */
 }
 
 .boton-reportar:active {
   transform: scale(0.99);
+}
+
+.boton-reportar:focus-visible {
+  outline: 3px solid #0e7490;
+  outline-offset: 3px;
 }
 
 /* Tabla de incidencias reportadas */

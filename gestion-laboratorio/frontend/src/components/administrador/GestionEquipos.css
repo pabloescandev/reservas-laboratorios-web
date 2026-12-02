@@ -191,6 +191,7 @@
 
 /* ===== TABLET (>= 640px) ===== */
 @media (min-width: 640px) {
+
   .tarjeta-equipo,
   .tarjeta-tabla-equipos {
     padding: 24px 28px;
@@ -224,50 +225,50 @@
 }
 
 .encabezado-tabla-equipos {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .titulo-y-buscador-equipos {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
 }
 
 .encabezado-tabla-equipos .titulo-equipo {
-    margin-bottom: 0;
+  margin-bottom: 0;
 }
 
 .controles-filtro-equipos {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .filtro-codigo-equipo {
-    width: auto;
-    min-width: 190px;
+  width: auto;
+  min-width: 190px;
 }
 
 .boton-toggle-id {
-    padding: 8px 14px;
-    border-radius: 6px;
-    border: 1px solid #cbd5e1;
-    background-color: #f8fafc;
-    color: #1e293b;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  color: #1e293b;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .boton-toggle-id.activo {
-    background-color: #2563eb;
-    border-color: #2563eb;
-    color: #ffffff;
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
 }
 
 /* ===== COMPUTADORA DE ESCRITORIO (>= 1100px) ===== */
@@ -280,4 +281,18 @@
   .tarjeta-tabla-equipos {
     grid-column: 1 / -1;
   }
+}
+
+.ayuda-equipo {
+  margin: 0;
+  font-size: 13px;
+  color: #475569;
+}
+
+.caja-equipo:focus-visible,
+.selector-equipo:focus-visible,
+.boton-guardar-equipo:focus-visible,
+.boton-secundario-equipo:focus-visible {
+  outline: 3px solid #0e7490;
+  outline-offset: 2px;
 }

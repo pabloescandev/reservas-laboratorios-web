@@ -178,6 +178,19 @@
   color: #15803d;
 }
 
+.ayuda-campo {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+}
+
+.selector-dato:focus-visible,
+.entrada-dato:focus-visible,
+.boton-reservar:focus-visible {
+    outline: 3px solid #0e7490;
+    outline-offset: 2px;
+}
+
 /* ===== TABLET Y COMPUTADORA (>= 768px) ===== */
 @media (min-width: 768px) {
   .tarjeta-reserva,

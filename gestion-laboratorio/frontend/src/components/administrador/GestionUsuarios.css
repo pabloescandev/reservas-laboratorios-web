@@ -154,6 +154,20 @@
   background-color: #f8fafc;
 }
 
+.ayuda-campo {
+    font-size: 13px;
+    color: #475569;
+    margin: 0;
+}
+
+.caja-texto:focus-visible,
+.lista-opciones:focus-visible,
+.boton-crear:focus-visible,
+.boton-accion:focus-visible {
+    outline: 3px solid #0e7490;
+    outline-offset: 2px;
+}
+
 /* ===== TABLET (>= 640px) ===== */
 @media (min-width: 640px) {
   .tarjeta-formulario,

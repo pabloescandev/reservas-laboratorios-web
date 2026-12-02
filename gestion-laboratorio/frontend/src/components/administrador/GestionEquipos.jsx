@@ -57,6 +57,7 @@ export function GestionEquipos() {
     }
 
     useEffect(() => {
+        document.title = 'Gestión de equipos - Gestión de laboratorios';
         cargarLaboratorios();
     }, []);
 
@@ -104,6 +105,8 @@ export function GestionEquipos() {
                 equ_estado: equipo.equ_estado ?? 'O',
                 lab_id: equipo.lab_id ?? '',
             });
+            setMensajeExito(`Equipo ${equipo.equ_codigo} encontrado. Ya puedes modificar sus datos.`);
+            document.getElementById('editar-codigo-equipo')?.focus();
         } catch (err) {
             setMensajeError(err.message || 'No se encontró el equipo');
         }
@@ -160,12 +163,20 @@ export function GestionEquipos() {
 
     return (
         <div className="contenedor-equipos">
-            {mensajeError && <p className="mensaje-error">{mensajeError}</p>}
-            {mensajeExito && <p className="mensaje-exito">{mensajeExito}</p>}
+            <h1 className="solo-lectores">Gestión de equipos</h1>
+
+            {/* Regiones siempre presentes, para que el lector anuncie su contenido al cambiar */}
+            <div role="alert">
+                {mensajeError && <p className="mensaje-error">{mensajeError}</p>}
+            </div>
+            <div role="status">
+                {mensajeExito && <p className="mensaje-exito">{mensajeExito}</p>}
+            </div>
 
             {/* 1. Tarjeta Registrar nuevo equipo */}
-            <form className="tarjeta-equipo" onSubmit={handleCrearEquipo}>
-                <h2 className="titulo-equipo">Registrar nuevo equipo</h2>
+            <form className="tarjeta-equipo" onSubmit={handleCrearEquipo} aria-labelledby="titulo-registrar-equipo">
+                <h2 id="titulo-registrar-equipo" className="titulo-equipo">Registrar nuevo equipo</h2>
+                <p className="ayuda-equipo">Todos los campos son obligatorios.</p>
 
                 <div className="fila-doble-equipo">
                     <div className="campo-equipo">
@@ -179,8 +190,12 @@ export function GestionEquipos() {
                             className="caja-equipo"
                             minLength={3}
                             required
-                            placeholder="Ej. EQ-PC01"
+                            autoComplete="off"
+                            aria-describedby="ayuda-codigo-equipo"
                         />
+                        <small id="ayuda-codigo-equipo" className="ayuda-equipo">
+                            Mínimo 3 caracteres. Ej. EQ-PC01
+                        </small>
                     </div>
 
                     <div className="campo-equipo campo-estado-equipo">
@@ -212,8 +227,12 @@ export function GestionEquipos() {
                         className="caja-equipo"
                         minLength={3}
                         required
-                        placeholder="Ej. Computadora, Osciloscopio, Switch..."
+                        autoComplete="off"
+                        aria-describedby="ayuda-tipo-equipo"
                     />
+                    <small id="ayuda-tipo-equipo" className="ayuda-equipo">
+                        Mínimo 3 caracteres. Ej. Computadora, Osciloscopio, Switch
+                    </small>
                 </div>
 
                 <div className="campo-equipo">
@@ -241,8 +260,11 @@ export function GestionEquipos() {
             </form>
 
             {/* 2. Tarjeta Modificar equipo */}
-            <form className="tarjeta-equipo" onSubmit={handleActualizarEquipo}>
-                <h2 className="titulo-equipo">Modificar equipo</h2>
+            <form className="tarjeta-equipo" onSubmit={handleActualizarEquipo} aria-labelledby="titulo-modificar-equipo">
+                <h2 id="titulo-modificar-equipo" className="titulo-equipo">Modificar equipo</h2>
+                <p className="ayuda-equipo">
+                    Busca un equipo por su ID para cargar sus datos y poder modificarlos.
+                </p>
 
                 <div className="fila-busqueda-equipo">
                     <div className="campo-equipo">
@@ -257,8 +279,13 @@ export function GestionEquipos() {
                             className="caja-equipo"
                             value={idBusqueda}
                             onChange={(e) => setIdBusqueda(e.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    handleBuscarEquipo();
+                                }
+                            }}
                             required
-                            placeholder="Ej. 1"
                         />
                     </div>
 
@@ -286,6 +313,7 @@ export function GestionEquipos() {
                             onChange={(e) =>
                                 setFormEdicion({ ...formEdicion, equ_codigo: e.target.value })
                             }
+                            autoComplete="off"
                             required
                         />
                     </div>
@@ -325,6 +353,7 @@ export function GestionEquipos() {
                         onChange={(e) =>
                             setFormEdicion({ ...formEdicion, equ_tipo: e.target.value })
                         }
+                        autoComplete="off"
                         required
                     />
                 </div>
@@ -361,24 +390,32 @@ export function GestionEquipos() {
             </form>
 
             {/* 3. Tarjeta Tabla de equipos */}
-            <section className="tarjeta-tabla-equipos">
+            <section className="tarjeta-tabla-equipos" aria-labelledby="titulo-tabla-equipos" aria-busy={cargando}>
                 <div className="encabezado-tabla-equipos">
                     <div className="titulo-y-buscador-equipos">
-                        <h2 className="titulo-equipo">Equipos registrados</h2>
+                        <h2 id="titulo-tabla-equipos" className="titulo-equipo">Equipos registrados</h2>
 
-                        <input
-                            type="text"
-                            className="caja-equipo filtro-codigo-equipo"
-                            placeholder="Buscar por código..."
-                            aria-label="Buscar equipo por código"
-                            value={filtroCodigo}
-                            onChange={(e) => setFiltroCodigo(e.target.value)}
-                        />
+                        <div role="search">
+                            <label htmlFor="filtro-codigo" className="solo-lectores">
+                                Buscar equipo por código
+                            </label>
+                            <input
+                                id="filtro-codigo"
+                                type="search"
+                                className="caja-equipo filtro-codigo-equipo"
+                                placeholder="Buscar por código..."
+                                value={filtroCodigo}
+                                onChange={(e) => setFiltroCodigo(e.target.value)}
+                            />
+                        </div>
                     </div>
 
                     <div className="controles-filtro-equipos">
+                        <label htmlFor="filtro-laboratorio" className="solo-lectores">
+                            Filtrar equipos por laboratorio
+                        </label>
                         <select
-                            aria-label="Filtrar equipos por laboratorio"
+                            id="filtro-laboratorio"
                             className="selector-equipo filtro-lab-equipo"
                             value={filtroLabId}
                             onChange={(e) => setFiltroLabId(e.target.value)}
@@ -393,19 +430,27 @@ export function GestionEquipos() {
                     </div>
                 </div>
 
+                {/* Anuncia cuántos equipos se muestran al filtrar */}
+                <p className="solo-lectores" role="status">
+                    {!cargando && `${equiposFiltrados.length} equipos encontrados`}
+                </p>
+
                 {cargando ? (
                     <p>Cargando equipos...</p>
                 ) : equiposFiltrados.length === 0 ? (
                     <p>No se encontraron equipos con los filtros seleccionados.</p>
                 ) : (
                     <table className="tabla-equipos">
+                        <caption className="solo-lectores">
+                            Equipos registrados con su código, tipo, laboratorio y estado
+                        </caption>
                         <thead>
                             <tr>
-                                <th>ID</th>
-                                <th>Código</th>
-                                <th>Tipo</th>
-                                <th>Laboratorio</th>
-                                <th>Estado</th>
+                                <th scope="col">ID</th>
+                                <th scope="col">Código</th>
+                                <th scope="col">Tipo</th>
+                                <th scope="col">Laboratorio</th>
+                                <th scope="col">Estado</th>
                             </tr>
                         </thead>
                         <tbody>

@@ -5,6 +5,9 @@ const CLASES_ESTADO = {
 };
 
 export function SolicitudReservaItem({ solicitud, onResponder }) {
+    const idTitulo = `solicitud-${solicitud.id}`;
+    const idAyuda = `ayuda-respuesta-${solicitud.id}`;
+
     function handleSubmit(e) {
         e.preventDefault();
         const datos = new FormData(e.target);
@@ -18,14 +21,15 @@ export function SolicitudReservaItem({ solicitud, onResponder }) {
     const pendiente = solicitud.codigoEstado === 'P';
 
     return (
-        <article className="tarjeta-item-reserva">
+        <article className="tarjeta-item-reserva" aria-labelledby={idTitulo}>
             {/* Izquierda: Información de la solicitud */}
             <div className="info-solicitud">
                 <div className="cabecera-item">
-                    <span className="id-y-lab">
+                    <h3 id={idTitulo} className="id-y-lab">
                         #{solicitud.id} — {solicitud.laboratorio}
-                    </span>
+                    </h3>
                     <span className={CLASES_ESTADO[solicitud.codigoEstado] || 'badge-reserva-admin'}>
+                        <span className="solo-lectores">Estado: </span>
                         {solicitud.estado}
                     </span>
                 </div>
@@ -49,7 +53,11 @@ export function SolicitudReservaItem({ solicitud, onResponder }) {
 
             {/* Derecha: Campo de mensaje y botones de decisión */}
             {pendiente ? (
-                <form className="acciones-solicitud" onSubmit={handleSubmit}>
+                <form
+                    className="acciones-solicitud"
+                    onSubmit={handleSubmit}
+                    aria-label={`Responder la solicitud ${solicitud.id}`}
+                >
                     <div className="campo-respuesta">
                         <label className="etiqueta-respuesta" htmlFor={`respuesta-${solicitud.id}`}>
                             Mensaje de respuesta:
@@ -62,17 +70,23 @@ export function SolicitudReservaItem({ solicitud, onResponder }) {
                             minLength={3}
                             maxLength={300}
                             required
-                            placeholder="Mínimo 3 caracteres..."
+                            aria-required="true"
+                            aria-describedby={idAyuda}
                         />
+                        <small id={idAyuda} className="ayuda-respuesta">
+                            Obligatorio, mínimo 3 caracteres.
+                        </small>
                     </div>
 
                     <div className="grupo-botones-decision">
                         <button type="submit" value="A" className="boton-aprobar">
                             Aprobar
+                            <span className="solo-lectores"> la solicitud {solicitud.id}</span>
                         </button>
 
                         <button type="submit" value="R" className="boton-denegar">
                             Denegar
+                            <span className="solo-lectores"> la solicitud {solicitud.id}</span>
                         </button>
                     </div>
                 </form>
