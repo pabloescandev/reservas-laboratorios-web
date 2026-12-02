@@ -4,6 +4,7 @@ const { verificarToken, autorizarRoles } = require("../middlewares/auth.middlewa
 
 const router = express.Router();
 
+
 router.get("/bloqueos", verificarToken, bloqueoController.listarBloqueos);
 router.post("/bloqueos", verificarToken, autorizarRoles("A"), bloqueoController.crearBloqueo);
 
