@@ -4,6 +4,10 @@ import {
     crearHorario,
     listarHorariosPorLaboratorio,
 } from '../../services/horarioService';
+import {
+    crearBloqueo,
+    listarBloqueos,
+} from '../../services/bloqueoService';
 import { obtenerDisponibilidad } from '../../services/reservaService';
 import './GestionHorarios.css';
 
@@ -21,6 +25,20 @@ function normalizarHorario(horario) {
         diaSemana: horario.hor_dia_semana ?? horario.diaSemana,
         entrada: horario.hor_entrada ?? horario.entrada,
         salida: horario.hor_salida ?? horario.salida,
+    };
+}
+
+function normalizarBloqueo(bloqueo) {
+    return {
+        id: bloqueo.blo_id ?? bloqueo.id,
+        tipo: bloqueo.blo_tipo ?? bloqueo.tipo ?? 'C',
+        motivo: bloqueo.blo_motivo ?? bloqueo.motivo ?? null,
+        fechaInicio: bloqueo.blo_fecha_inicio ?? bloqueo.fechaInicio ?? null,
+        fechaFin: bloqueo.blo_fecha_fin ?? bloqueo.fechaFin ?? null,
+        diaSemana: bloqueo.blo_dia_semana ?? bloqueo.diaSemana ?? null,
+        horaInicio: bloqueo.blo_hora_inicio ?? bloqueo.horaInicio ?? null,
+        horaFin: bloqueo.blo_hora_fin ?? bloqueo.horaFin ?? null,
+        idLaboratorio: bloqueo.lab_id ?? bloqueo.labId ?? null,
     };
 }
 
@@ -79,6 +97,7 @@ export function GestionHorarios() {
     const [laboratorios, setLaboratorios] = useState([]);
     const [labSeleccionado, setLabSeleccionado] = useState('');
     const [horariosBD, setHorariosBD] = useState([]);
+    const [bloqueosBD, setBloqueosBD] = useState([]);
     const [agendaActual, setAgendaActual] = useState({});
     const [franjasCalendario, setFranjasCalendario] = useState([]);
     const [mensajeError, setMensajeError] = useState('');
@@ -101,6 +120,7 @@ export function GestionHorarios() {
     async function cargarHorariosYDisponibilidad(idLab) {
         if (!idLab) {
             setHorariosBD([]);
+            setBloqueosBD([]);
             setAgendaActual({});
             setFranjasCalendario([]);
             return;
@@ -108,15 +128,21 @@ export function GestionHorarios() {
 
         try {
             setMensajeError('');
-            const [horariosData, disponibilidadData] = await Promise.all([
+            const [horariosData, disponibilidadData, bloqueosData] = await Promise.all([
                 listarHorariosPorLaboratorio(idLab),
                 obtenerDisponibilidad(idLab),
+                listarBloqueos(idLab),
             ]);
 
             const horariosNormalizados = Array.isArray(horariosData)
                 ? horariosData.map(normalizarHorario)
                 : [];
             setHorariosBD(horariosNormalizados);
+
+            const bloqueosNormalizados = Array.isArray(bloqueosData)
+                ? bloqueosData.map(normalizarBloqueo)
+                : [];
+            setBloqueosBD(bloqueosNormalizados);
 
             const { agenda, franjas } = construirAgendaDesdeDisponibilidad(disponibilidadData);
             setAgendaActual(agenda);
@@ -148,6 +174,8 @@ export function GestionHorarios() {
         const diaSemana = Number(datos.diaSemana);
         const entrada = String(datos.entrada || '').trim();
         const salida = String(datos.salida || '').trim();
+        const fechaBloqueo = String(datos.fechaBloqueo || '').trim();
+        const horaBloqueo = String(datos.bloqueo || '').trim();
 
         if (!idLaboratorio || !diaSemana || !entrada || !salida) {
             setMensajeError('Complete laboratorio, día, hora de entrada y hora de salida.');
@@ -156,6 +184,16 @@ export function GestionHorarios() {
 
         if (entrada >= salida) {
             setMensajeError('La hora de salida debe ser mayor que la hora de entrada.');
+            return;
+        }
+
+        if (!fechaBloqueo && horaBloqueo) {
+            setMensajeError('Seleccione una fecha de bloqueo para indicar hora de bloqueo.');
+            return;
+        }
+
+        if (fechaBloqueo && horaBloqueo && (horaBloqueo < entrada || horaBloqueo >= salida)) {
+            setMensajeError('La hora de bloqueo debe estar dentro de la franja horaria registrada.');
             return;
         }
 
@@ -168,16 +206,52 @@ export function GestionHorarios() {
                 salida,
             });
 
+            if (fechaBloqueo) {
+                await crearBloqueo({
+                    tipo: 'C',
+                    motivo: 'Bloqueo puntual configurado en horario',
+                    fechaInicio: fechaBloqueo,
+                    fechaFin: fechaBloqueo,
+                    diaSemana,
+                    horaInicio: horaBloqueo || null,
+                    horaFin: horaBloqueo ? salida : null,
+                    labId: idLaboratorio,
+                });
+            }
+
             formulario.reset();
             setLabSeleccionado(idLaboratorio);
             await cargarHorariosYDisponibilidad(idLaboratorio);
-            setMensajeExito('Franja horaria registrada correctamente.');
+            setMensajeExito(
+                fechaBloqueo
+                    ? 'Franja horaria y bloqueo registrados correctamente.'
+                    : 'Franja horaria registrada correctamente.'
+            );
         } catch (err) {
             console.error('Error al guardar franja:', err);
             setMensajeError(err.message || 'No se pudo registrar la franja horaria');
         } finally {
             setGuardando(false);
         }
+    }
+
+    function buscarBloqueoParaHorario(item) {
+        return bloqueosBD.find((b) => {
+            const mismoLab =
+                b.idLaboratorio !== null &&
+                Number(b.idLaboratorio) === Number(item.idLaboratorio);
+            const mismoDia =
+                b.diaSemana !== null &&
+                Number(b.diaSemana) === Number(item.diaSemana);
+
+            if (!mismoLab || !mismoDia) return false;
+
+            if (b.horaInicio && b.horaFin) {
+                return b.horaInicio < item.salida && b.horaFin > item.entrada;
+            }
+
+            return true;
+        }) || null;
     }
 
     function obtenerNombreDia(numeroDia) {
@@ -341,25 +415,31 @@ export function GestionHorarios() {
                     </thead>
                     <tbody>
                         {horariosFiltrados.length > 0 ? (
-                            horariosFiltrados.map((item) => (
-                                <tr key={item.id}>
-                                    <td>{item.id}</td>
-                                    <td>
-                                        {obtenerNombreDia(item.diaSemana)} ({item.diaSemana})
-                                    </td>
-                                    <td>{item.entrada}</td>
-                                    <td>{item.salida}</td>
-                                    <td>{item.fechaBloqueo || '—'}</td>
-                                    <td>{item.bloqueo || '—'}</td>
-                                    <td>
-                                        {item.fechaBloqueo ? (
-                                            <span className="badge-bloqueo">Con bloqueo</span>
-                                        ) : (
-                                            <span className="badge-sin-bloqueo">Normal</span>
-                                        )}
-                                    </td>
-                                </tr>
-                            ))
+                            horariosFiltrados.map((item) => {
+                                const bloqueoAsociado = buscarBloqueoParaHorario(item);
+                                const fechaBloqueoMostrada = item.fechaBloqueo || bloqueoAsociado?.fechaInicio || null;
+                                const horaBloqueoMostrada = item.bloqueo || bloqueoAsociado?.horaInicio || null;
+
+                                return (
+                                    <tr key={item.id}>
+                                        <td>{item.id}</td>
+                                        <td>
+                                            {obtenerNombreDia(item.diaSemana)} ({item.diaSemana})
+                                        </td>
+                                        <td>{item.entrada}</td>
+                                        <td>{item.salida}</td>
+                                        <td>{fechaBloqueoMostrada || '—'}</td>
+                                        <td>{horaBloqueoMostrada || '—'}</td>
+                                        <td>
+                                            {fechaBloqueoMostrada ? (
+                                                <span className="badge-bloqueo">Con bloqueo</span>
+                                            ) : (
+                                                <span className="badge-sin-bloqueo">Normal</span>
+                                            )}
+                                        </td>
+                                    </tr>
+                                );
+                            })
                         ) : (
                             <tr>
                                 <td colSpan={7}>

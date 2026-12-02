@@ -1,5 +1,5 @@
 const express = require("express");
-const bloqueoController = require("../controllers/bloqueo.controller");
+const bloqueoController = require("../controllers/bloqueo.controllers");
 const { verificarToken, autorizarRoles } = require("../middlewares/auth.middleware");
 
 const router = express.Router();
