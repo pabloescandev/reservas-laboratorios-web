@@ -4,7 +4,7 @@ const healthRoutes = require("./router/health.routes");
 const usuarioRoutes = require("./router/usuario.routes");
 const equipoRoutes = require("./router/equipo.routes");
 const laboratorioRoutes = require("./router/laboratorio.route");
-const horarioRoutes = require("./router/equipo.routes");
+const horarioRoutes = require("./router/horario.routes");
 const reservaRoutes = require("./router/reserva.routes");
 const incidenciaRoutes = require("./router/incidencia.routes");
 const notificacionRoutes = require("./router/notificacion.routes");
@@ -21,6 +21,7 @@ app.use("/api", horarioRoutes);
 app.use("/api", reservaRoutes);
 app.use("/api", incidenciaRoutes);
 app.use("/api", notificacionRoutes);
+app.use("/api", horarioRoutes);
 app.use("/api", reporteRoutes);
 
 app.get("/", (req, res) => {

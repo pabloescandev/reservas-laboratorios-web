@@ -1,4 +1,7 @@
 const horarioRepository = require("../repositories/horario.repository");
+const laboratorioRepository = require("../repositories/laboratorio.repository");
+
+const FORMATO_HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 function crearError(message, status = 400) {
     const err = new Error(message);
@@ -23,17 +26,6 @@ async function listarHorariosPorLaboratorio(labId) {
         throw crearError("El ID del laboratorio es requerido", 400);
     }
     return await horarioRepository.findByLabId(labId);
-}
-
-const horarioRepository = require("../repositories/horario.repository");
-const laboratorioRepository = require("../repositories/laboratorio.repository");
-
-const FORMATO_HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
-
-function crearError(message, status = 400) {
-    const err = new Error(message);
-    err.status = status;
-    return err;
 }
 
 async function crearHorario({ labId, diaSemana, entrada, salida }) {
@@ -90,5 +82,5 @@ module.exports = {
     listarHorarios,
     obtenerHorarioPorId,
     listarHorariosPorLaboratorio,
-    crearHorario
+    crearHorario,
 };

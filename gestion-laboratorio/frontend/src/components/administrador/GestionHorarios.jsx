@@ -173,6 +173,7 @@ export function GestionHorarios() {
             await cargarHorariosYDisponibilidad(idLaboratorio);
             setMensajeExito('Franja horaria registrada correctamente.');
         } catch (err) {
+            console.error('Error al guardar franja:', err);
             setMensajeError(err.message || 'No se pudo registrar la franja horaria');
         } finally {
             setGuardando(false);
