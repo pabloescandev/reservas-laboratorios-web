@@ -29,7 +29,7 @@ gestion-laboratorio/
 │   ├── package-lock.json
 │   ├── package.json
 │   └── vite.config.js
-│   ├──.gitifnore
+│   ├──.gitignore
 └── README.md
 ```
 
