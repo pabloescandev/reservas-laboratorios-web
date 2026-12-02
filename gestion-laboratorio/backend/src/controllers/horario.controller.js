@@ -37,8 +37,35 @@ async function listarHorariosPorLaboratorio(req, res) {
     }
 }
 
+async function crearHorario(req, res) {
+    try {
+        const {
+            labId,
+            lab_id,
+            diaSemana,
+            hor_dia_semana,
+            entrada,
+            hor_entrada,
+            salida,
+            hor_salida,
+        } = req.body || {};
+
+        const horario = await horarioService.crearHorario({
+            labId: labId ?? lab_id,
+            diaSemana: diaSemana ?? hor_dia_semana,
+            entrada: entrada ?? hor_entrada,
+            salida: salida ?? hor_salida,
+        });
+
+        return res.status(201).json(horario);
+    } catch (err) {
+        return manejarError(res, err);
+    }
+}
+
 module.exports = {
     listarHorarios,
     obtenerHorarioPorId,
     listarHorariosPorLaboratorio,
+    crearHorario,
 };

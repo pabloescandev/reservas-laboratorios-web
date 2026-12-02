@@ -28,6 +28,18 @@ export function obtenerHorarioPorId(id) {
   return apiRequest(`/horarios/${encodeURIComponent(id)}`);
 }
 
+export function crearHorario({ labId, diaSemana, entrada, salida }) {
+  return apiRequest("/horarios", {
+    method: "POST",
+    body: JSON.stringify({
+      labId: Number(labId),
+      diaSemana: Number(diaSemana),
+      entrada,
+      salida,
+    }),
+  });
+}
+
 export function formatearRangoHorario(horario) {
   if (!horario?.hor_entrada || !horario?.hor_salida) return "";
   return `${horario.hor_entrada} - ${horario.hor_salida}`;
