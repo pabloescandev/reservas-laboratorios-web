@@ -30,12 +30,6 @@
   border-bottom: 1px solid #f1f5f9;
 }
 
-.fila-doble-incidencia {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 .campo-incidencia {
   display: flex;
   flex-direction: column;
@@ -85,6 +79,26 @@
   background-color: #0e7490;   /* antes #0891b2 */
 }
 
+/* Estilos base del botón dentro del formulario: los de PanelLaboratorio.css no se cargan en esta vista */
+.tarjeta-incidencia .boton-reportar {
+  width: 100%;
+  height: 44px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.tarjeta-incidencia .boton-reportar:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
 .boton-reportar:hover {
   background-color: #155e75;   /* antes #0e7490 */
 }
@@ -98,9 +112,14 @@
   outline-offset: 3px;
 }
 
-/* Tabla de incidencias reportadas */
-.tarjeta-tabla-incidencias {
+/* Tabla de incidencias reportadas: solo la tabla se desplaza en horizontal, no la cabecera */
+.envoltura-tabla-inc {
   overflow-x: auto;
+}
+
+/* Sin esto la tabla (min-width 620px) estira la tarjeta y la página se desborda en celular */
+.tarjeta-tabla-incidencias {
+  min-width: 0;
 }
 
 .tabla-incidencias {
@@ -174,9 +193,166 @@
   color: #166534;
 }
 
+.estado-proceso-inc {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
 .estado-pendiente-inc {
   background-color: #f1f5f9;
   color: #475569;
+}
+
+/* ===== CABECERA DE LA VISTA (#28): título, filtros y botón del panel ===== */
+.cabecera-incidencias {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.titulo-cabecera-inc {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.filtros-cabecera-inc {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.campo-filtro-cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.selector-filtro-cabecera {
+  width: 100%;
+  height: 38px;
+  min-width: 0;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #0f172a;
+}
+
+.selector-filtro-cabecera:focus-visible {
+  outline: 3px solid #0e7490;
+  outline-offset: 2px;
+  border-color: #0e7490;
+}
+
+.boton-abrir-panel-inc {
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 8px;
+  background-color: #0e7490;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.boton-abrir-panel-inc:hover {
+  background-color: #155e75;
+}
+
+.boton-abrir-panel-inc[aria-expanded="true"] {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}
+
+.boton-abrir-panel-inc:focus-visible,
+.boton-cerrar-panel-inc:focus-visible {
+  outline: 3px solid #0e7490;
+  outline-offset: 2px;
+}
+
+/* ===== PANEL LATERAL DEL FORMULARIO (#28) ===== */
+/* En celular aparece arriba de la tabla, a todo el ancho */
+.panel-lateral-inc {
+  order: -1;
+  animation: aparecer-panel-inc 0.2s ease-out;
+}
+
+/* hidden debe ganarle a cualquier display que se le ponga al panel */
+.panel-lateral-inc[hidden] {
+  display: none;
+}
+
+.encabezado-panel-inc {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.encabezado-panel-inc .titulo-incidencia {
+  border-bottom: none;
+}
+
+.boton-cerrar-panel-inc {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #475569;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.boton-cerrar-panel-inc:hover {
+  background-color: #f1f5f9;
+}
+
+/* Vacío no ocupa una fila de la cuadrícula (sigue existiendo para el lector de pantalla) */
+.alerta-incidencias:empty {
+  display: contents;
+}
+
+.alerta-incidencias p {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: #fee2e2;
+  color: #991b1b;
+  font-size: 14px;
+}
+
+@keyframes aparecer-panel-inc {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Quien prefiere menos movimiento no ve la animación */
+@media (prefers-reduced-motion: reduce) {
+  .panel-lateral-inc {
+    animation: none;
+  }
 }
 
 /* ===== TABLET Y COMPUTADORA (>= 768px) ===== */
@@ -186,12 +362,63 @@
     padding: 24px 28px;
   }
 
-  .fila-doble-incidencia {
-    flex-direction: row;
-  }
-
   .boton-reportar {
     width: auto;
     align-self: flex-end;
+  }
+
+  .cabecera-incidencias {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  .titulo-cabecera-inc {
+    flex: 1 1 100%;
+  }
+
+  .filtros-cabecera-inc {
+    flex: 1;
+    grid-template-columns: repeat(2, minmax(0, 220px));
+  }
+}
+
+/* ===== COMPUTADORA (>= 1024px): el panel queda a la derecha de la tabla ===== */
+@media (min-width: 1024px) {
+  .contenedor-incidencias.con-panel-abierto {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+  }
+
+  /* El aviso de error ocupa todo el ancho, encima de tabla y panel */
+  .alerta-incidencias {
+    grid-column: 1 / -1;
+  }
+
+  .panel-lateral-inc {
+    order: 0;
+    position: sticky;
+    top: 16px;
+    animation-name: deslizar-panel-inc;
+  }
+
+  .panel-lateral-inc .tarjeta-incidencia {
+    padding: 20px;
+  }
+
+  .panel-lateral-inc .boton-reportar {
+    width: 100%;
+    align-self: stretch;
+  }
+}
+
+@keyframes deslizar-panel-inc {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
