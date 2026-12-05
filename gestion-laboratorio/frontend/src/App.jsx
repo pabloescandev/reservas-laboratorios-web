@@ -5,7 +5,7 @@ import { AdminUsuariosPage } from './pages/AdminUsuariosPage';
 import { AdminLaboratoriosPage } from './pages/AdminLaboratoriosPage';
 import { AdminEquiposPage } from './pages/AdminEquiposPage';
 import { AdminReservasPage } from './pages/AdminReservasPage';
-import { DocenteReservasPage } from './pages/DocenteReservasPage';
+import { DocenteMisReservasPage } from './pages/DocenteMisReservasPage';
 import { IncidenciasPage } from './pages/IncidenciasPage';
 import { EstudianteReservasPage } from './pages/EstudianteReservasPage';
 import { AdminHorariosPage } from './pages/AdminHorariosPage';
@@ -150,7 +150,7 @@ function PaginaReservasDocente() {
   const usuario = JSON.parse(localStorage.getItem('usuario'));
 
   return (
-    <DocenteReservasPage
+    <DocenteMisReservasPage
       rol="Docente"
       nombreUsuario={`${usuario.usu_nombres} ${usuario.usu_apellidos}`}
     />
@@ -228,5 +228,3 @@ function App() {
     </BrowserRouter>
   );
 }
-
-export default App;
