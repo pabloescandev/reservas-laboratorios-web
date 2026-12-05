@@ -99,6 +99,7 @@ export function CalendarioLaboratorio({
     const [agendaPorDia, setAgendaPorDia] = useState({});
     const [franjas, setFranjas] = useState([]);
     const [franjaSenalada, setFranjaSenalada] = useState(null);
+    const [panelAbierto, setPanelAbierto] = useState(true);
     const [cargando, setCargando] = useState(false);
     const [error, setError] = useState('');
 
@@ -158,6 +159,12 @@ export function CalendarioLaboratorio({
         }
     }, [labSeleccionado, lunesActual, cargarDisponibilidad]);
 
+    const laboratorioActual = useMemo(() => {
+        return (
+            laboratorios.find((lab) => Number(lab.lab_id) === Number(labSeleccionado)) || null
+        );
+    }, [laboratorios, labSeleccionado]);
+
     const diasConFecha = useMemo(() => {
         return DIAS_SEMANA.map((dia, indice) => {
             const fechaDia = new Date(lunesActual);
@@ -195,7 +202,7 @@ export function CalendarioLaboratorio({
     function handleToggleSenalarFranja(datosFranja) {
         const yaSenalada =
             franjaSenalada &&
-            franjaSenalada.labId === Number(labSeleccionado) &&
+            franjaSenalada.lab_id === Number(labSeleccionado) &&
             franjaSenalada.diaNumero === datosFranja.diaNumero &&
             franjaSenalada.etiqueta === datosFranja.etiqueta;
 
@@ -203,7 +210,7 @@ export function CalendarioLaboratorio({
             ? null
             : {
                   ...datosFranja,
-                  labId: Number(labSeleccionado),
+                  lab_id: Number(labSeleccionado),
               };
 
         setFranjaSenalada(siguienteSeleccion);
@@ -215,96 +222,114 @@ export function CalendarioLaboratorio({
     const finSemanaISO = diasConFecha[diasConFecha.length - 1]?.fechaISO || '';
 
     return (
-        <section className="calendario-lab-contenedor" aria-label="Calendario de laboratorio">
-            <div className="calendario-lab-barra">
-                <div className="calendario-lab-selector">
-                    <label htmlFor="selector-lab-calendario" className="calendario-lab-etiqueta">
-                        Laboratorio
-                    </label>
-                    <select
-                        id="selector-lab-calendario"
-                        className="calendario-lab-select"
-                        value={labSeleccionado}
-                        onChange={handleCambioLaboratorio}
-                    >
-                        {laboratorios.map((lab) => (
-                            <option key={lab.id} value={lab.id}>
-                                {lab.nombre}
-                            </option>
+        <>
+            <section
+                className={`calendario-lab-contenedor ${
+                    panelAbierto ? 'con-panel-abierto' : 'con-panel-colapsado'
+                }`}
+                aria-label="Calendario de laboratorio"
+            >
+                <div className="calendario-lab-barra">
+                    <div className="calendario-lab-selector">
+                        <label htmlFor="selector-lab-calendario" className="calendario-lab-etiqueta">
+                            Laboratorio
+                        </label>
+                        <select
+                            id="selector-lab-calendario"
+                            className="calendario-lab-select"
+                            value={labSeleccionado}
+                            onChange={handleCambioLaboratorio}
+                        >
+                            {laboratorios.map((lab) => (
+                                <option key={lab.lab_id} value={lab.lab_id}>
+                                    {lab.lab_nombre}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="calendario-lab-navegacion">
+                        <button
+                            type="button"
+                            className="calendario-btn-nav"
+                            onClick={() => cambiarSemana(-1)}
+                        >
+                            Anterior
+                        </button>
+                        <button
+                            type="button"
+                            className="calendario-btn-nav calendario-btn-hoy"
+                            onClick={irHoy}
+                        >
+                            Hoy
+                        </button>
+                        <button
+                            type="button"
+                            className="calendario-btn-nav"
+                            onClick={() => cambiarSemana(1)}
+                        >
+                            Siguiente
+                        </button>
+                        <span className="calendario-rango-semana">
+                            {formatearFechaISO(lunesActual)} — {finSemanaISO}
+                        </span>
+                    </div>
+
+                    <div className="calendario-leyenda">
+                        <span className="calendario-leyenda-item">
+                            <span className="muestra-color muestra-libre" /> Libre
+                        </span>
+                        <span className="calendario-leyenda-item">
+                            <span className="muestra-color muestra-senalada" /> Señalada
+                        </span>
+                        <span className="calendario-leyenda-item">
+                            <span className="muestra-color muestra-reservada" /> Reservada
+                        </span>
+                        <span className="calendario-leyenda-item">
+                            <span className="muestra-color muestra-bloqueada" /> Bloqueada
+                        </span>
+                    </div>
+                </div>
+
+                {error && (
+                    <p className="calendario-mensaje-error" role="alert">
+                        {error}
+                    </p>
+                )}
+
+                {cargando ? (
+                    <div className="calendario-estado-carga">Cargando franjas...</div>
+                ) : (
+                    <div className="calendario-cuadricula-dias">
+                        {diasConFecha.map((dia) => (
+                            <TarjetaDia
+                                key={dia.numero}
+                                dia={dia}
+                                fechaISO={dia.fechaISO}
+                                franjas={franjas}
+                                agendaDia={agendaPorDia[dia.numero] || {}}
+                                franjaSenalada={
+                                    franjaSenalada?.lab_id === Number(labSeleccionado)
+                                        ? franjaSenalada
+                                        : null
+                                }
+                                onSeleccionarFranja={handleToggleSenalarFranja}
+                            />
                         ))}
-                    </select>
-                </div>
+                    </div>
+                )}
+            </section>
 
-                <div className="calendario-lab-navegacion">
-                    <button
-                        type="button"
-                        className="calendario-btn-nav"
-                        onClick={() => cambiarSemana(-1)}
-                    >
-                        Anterior
-                    </button>
-                    <button
-                        type="button"
-                        className="calendario-btn-nav calendario-btn-hoy"
-                        onClick={irHoy}
-                    >
-                        Hoy
-                    </button>
-                    <button
-                        type="button"
-                        className="calendario-btn-nav"
-                        onClick={() => cambiarSemana(1)}
-                    >
-                        Siguiente
-                    </button>
-                    <span className="calendario-rango-semana">
-                        {formatearFechaISO(lunesActual)} — {finSemanaISO}
-                    </span>
-                </div>
-
-                <div className="calendario-leyenda">
-                    <span className="calendario-leyenda-item">
-                        <span className="muestra-color muestra-libre" /> Libre
-                    </span>
-                    <span className="calendario-leyenda-item">
-                        <span className="muestra-color muestra-senalada" /> Señalada
-                    </span>
-                    <span className="calendario-leyenda-item">
-                        <span className="muestra-color muestra-reservada" /> Reservada
-                    </span>
-                    <span className="calendario-leyenda-item">
-                        <span className="muestra-color muestra-bloqueada" /> Bloqueada
-                    </span>
-                </div>
-            </div>
-
-            {error && (
-                <p className="calendario-mensaje-error" role="alert">
-                    {error}
-                </p>
-            )}
-
-            {cargando ? (
-                <div className="calendario-estado-carga">Cargando franjas...</div>
-            ) : (
-                <div className="calendario-cuadricula-dias">
-                    {diasConFecha.map((dia) => (
-                        <TarjetaDia
-                            key={dia.numero}
-                            dia={dia}
-                            fechaISO={dia.fechaISO}
-                            franjas={franjas}
-                            agendaDia={agendaPorDia[dia.numero] || {}}
-                            franjaSenalada={
-                                franjaSenalada?.labId === Number(labSeleccionado)
-                                    ? franjaSenalada
-                                    : null
-                            }
-                            onSeleccionarFranja={handleToggleSenalarFranja}
-                        />
-                    ))}
-                </div>
-            )}
-        </section>
+            <PanelLateralLaboratorio
+                laboratorio={laboratorioActual}
+                franjaSenalada={
+                    franjaSenalada?.lab_id === Number(labSeleccionado)
+                        ? franjaSenalada
+                        : null
+                }
+                abierto={panelAbierto}
+                onToggleAbrir={() => setPanelAbierto((prev) => !prev)}
+            />
+        </>
     );
 }

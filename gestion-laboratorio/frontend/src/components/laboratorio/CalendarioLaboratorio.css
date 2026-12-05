@@ -10,6 +10,13 @@
     color: #0f172a;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     box-sizing: border-box;
+    transition: margin-right 0.22s ease;
+}
+
+@media (max-width: 1200px) {
+    .calendario-cuadricula-dias {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
 }
 
 .calendario-lab-barra {
@@ -129,8 +136,8 @@
 
 .calendario-cuadricula-dias {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(6, minmax(110px, 1fr));
+    gap: 10px;
 }
 
 .tarjeta-dia {

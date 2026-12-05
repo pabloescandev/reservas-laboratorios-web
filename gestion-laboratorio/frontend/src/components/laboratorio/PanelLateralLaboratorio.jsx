@@ -1,3 +1,5 @@
+import './PanelLateralLaboratorio.css';
+
 export function PanelLateralLaboratorio({
     laboratorio,
     franjaSenalada,
@@ -8,18 +10,18 @@ export function PanelLateralLaboratorio({
         return null;
     }
 
-    const nombre = laboratorio.lab_nombre ?? laboratorio.nombre ?? 'Laboratorio';
-    const fotoUrl = laboratorio.lab_foto_url ?? laboratorio.fotoUrl ?? '';
-    const aforo = laboratorio.lab_aforo ?? laboratorio.aforo ?? '—';
-    const activo = laboratorio.lab_activo ?? laboratorio.activo;
+    const nombre = laboratorio.lab_nombre || 'Laboratorio';
+    const fotoUrl = laboratorio.lab_foto_url || '';
+    const aforo = laboratorio.lab_aforo ?? '—';
+    const activo = laboratorio.lab_activo;
     const estadoTexto =
-        laboratorio.estadoTexto ??
-        (activo === false || activo === 'I' || activo === 0 ? 'Inactivo' : 'Disponible');
+        activo === false || activo === 'I' || activo === 0 ? 'Inactivo' : 'Disponible';
 
     return (
         <aside
-            className={`panel-lateral-lab ${abierto ? 'panel-abierto' : 'panel-colapsado'}`}
+            className={`panel-lateral-fijo ${abierto ? 'panel-abierto' : 'panel-colapsado'}`}
             aria-label="Detalles del laboratorio"
+            data-lab-id={laboratorio.lab_id}
         >
             <div className="panel-lateral-barra">
                 {abierto && (
