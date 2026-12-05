@@ -27,12 +27,19 @@ async function pedir(ruta, opciones = {}) {
 
 export function RegistroIncidencias() {
     const [equipos, setEquipos] = useState([]);
+    const [laboratorios, setLaboratorios] = useState([]);
     const [incidencias, setIncidencias] = useState([]);
     const [exito, setExito] = useState('');
     const [error, setError] = useState('');
     const [enviando, setEnviando] = useState(false);
     const [caracteres, setCaracteres] = useState(0);
+    // Panel lateral del formulario: cerrado al entrar a la vista
+    const [panelAbierto, setPanelAbierto] = useState(false);
+    // Filtros de la cabecera (''=sin filtro). Solo maquetación: el #29 los aplicará a la tabla
+    const [filtroLaboratorio, setFiltroLaboratorio] = useState('');
+    const [filtroEquipo, setFiltroEquipo] = useState('');
     const campoEquipo = useRef(null);
+    const botonAbrirPanel = useRef(null);
 
     useEffect(() => {
         document.title = 'Reportar incidencia - Gestión de laboratorios';
@@ -41,10 +48,41 @@ export function RegistroIncidencias() {
             .then(setEquipos)
             .catch((err) => setError(`No se cargaron los equipos: ${err.message}`));
 
+        pedir('/laboratorios')
+            .then(setLaboratorios)
+            .catch((err) => setError(`No se cargaron los laboratorios: ${err.message}`));
+
         pedir('/incidencias/mias')
             .then(setIncidencias)
             .catch((err) => setError(`No se cargaron las incidencias: ${err.message}`));
     }, []);
+
+    // Al abrir el panel, el foco va al primer campo del formulario
+    useEffect(() => {
+        if (panelAbierto) campoEquipo.current?.focus();
+    }, [panelAbierto]);
+
+    function abrirPanel() {
+        setExito('');
+        setError('');
+        setPanelAbierto(true);
+    }
+
+    function cerrarPanel() {
+        setPanelAbierto(false);
+        // Devuelve el foco al botón que abrió el panel
+        botonAbrirPanel.current?.focus();
+    }
+
+    function alternarPanel() {
+        if (panelAbierto) cerrarPanel();
+        else abrirPanel();
+    }
+
+    // La tecla Escape cierra el panel cuando el foco está dentro de él
+    function handleTeclaPanel(e) {
+        if (e.key === 'Escape') cerrarPanel();
+    }
 
     async function handleReportarIncidencia(e) {
         e.preventDefault();
@@ -85,19 +123,132 @@ export function RegistroIncidencias() {
     }
 
     return (
-        <div className="contenedor-incidencias">
-            <form
-                className="tarjeta-incidencia"
-                onSubmit={handleReportarIncidencia}
-                aria-labelledby="titulo-registro"
-                aria-busy={enviando}
-            >
-                <h1 id="titulo-registro" className="titulo-incidencia">
-                    Reportar incidencia de equipo
-                </h1>
-                <p>Los campos marcados con <span aria-hidden="true">*</span><span className="solo-lectores">asterisco</span> son obligatorios.</p>
+        <div className={`contenedor-incidencias ${panelAbierto ? 'con-panel-abierto' : ''}`}>
+            {/* Fuera del panel para que los errores (de carga o de envío) se vean con el panel abierto o cerrado */}
+            <div role="alert" className="alerta-incidencias">{error && <p>{error}</p>}</div>
 
-                <div className="fila-doble-incidencia">
+            <section className="tarjeta-tabla-incidencias" aria-labelledby="titulo-mis-incidencias">
+                <div className="cabecera-incidencias">
+                    <h1 id="titulo-mis-incidencias" className="titulo-cabecera-inc">
+                        Mis incidencias reportadas
+                    </h1>
+
+                    <div className="filtros-cabecera-inc">
+                        <label className="campo-filtro-cabecera">
+                            <span>Laboratorio</span>
+                            <select
+                                className="selector-filtro-cabecera"
+                                value={filtroLaboratorio}
+                                onChange={(e) => setFiltroLaboratorio(e.target.value)}
+                            >
+                                <option value="">Todos</option>
+                                {laboratorios.map((lab) => (
+                                    <option key={lab.lab_id} value={lab.lab_id}>
+                                        {lab.lab_nombre}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+
+                        <label className="campo-filtro-cabecera">
+                            <span>Equipo</span>
+                            {/* Lista todos los equipos: no hace falta elegir antes un laboratorio */}
+                            <select
+                                className="selector-filtro-cabecera"
+                                value={filtroEquipo}
+                                onChange={(e) => setFiltroEquipo(e.target.value)}
+                            >
+                                <option value="">Todos</option>
+                                {equipos.map((eq) => (
+                                    <option key={eq.equ_id} value={eq.equ_id}>
+                                        {eq.equ_codigo}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    </div>
+
+                    <button
+                        ref={botonAbrirPanel}
+                        type="button"
+                        className="boton-abrir-panel-inc"
+                        onClick={alternarPanel}
+                        aria-expanded={panelAbierto}
+                        aria-controls="panel-reporte-incidencia"
+                    >
+                        {panelAbierto ? 'Ocultar formulario' : '+ Reportar incidencia'}
+                    </button>
+                </div>
+
+                <div className="envoltura-tabla-inc">
+                    <table className="tabla-incidencias">
+                        <caption className="solo-lectores">
+                            Incidencias que has reportado, de la más reciente a la más antigua
+                        </caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Equipo</th>
+                                <th scope="col">Descripción</th>
+                                <th scope="col">Prioridad</th>
+                                <th scope="col">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {incidencias.length === 0 && (
+                                <tr>
+                                    <td colSpan={5}>Aún no has reportado incidencias.</td>
+                                </tr>
+                            )}
+                            {incidencias.map((inc) => (
+                                <tr key={inc.inc_id}>
+                                    <td>{inc.inc_id}</td>
+                                    <td>
+                                        <span className="codigo-equipo-tag">{inc.equ_codigo}</span>
+                                    </td>
+                                    <td>{inc.inc_descripcion}</td>
+                                    <td>{renderizarPrioridad(inc.inc_prioridad)}</td>
+                                    <td>
+                                        <span className={`badge-incidencia ${CLASES_ESTADO[inc.inc_estado]}`}>
+                                            {ESTADOS_INCIDENCIA[inc.inc_estado]}
+                                        </span>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            {/* Panel lateral derecho con el formulario (hidden lo saca de la vista y del lector de pantalla) */}
+            <aside
+                id="panel-reporte-incidencia"
+                className="panel-lateral-inc"
+                aria-labelledby="titulo-registro"
+                hidden={!panelAbierto}
+                onKeyDown={handleTeclaPanel}
+            >
+                <form
+                    className="tarjeta-incidencia"
+                    onSubmit={handleReportarIncidencia}
+                    aria-labelledby="titulo-registro"
+                    aria-busy={enviando}
+                >
+                    <div className="encabezado-panel-inc">
+                        <h2 id="titulo-registro" className="titulo-incidencia">
+                            Reportar incidencia de equipo
+                        </h2>
+                        <button
+                            type="button"
+                            className="boton-cerrar-panel-inc"
+                            onClick={cerrarPanel}
+                            aria-label="Cerrar formulario de incidencia"
+                        >
+                            ✕
+                        </button>
+                    </div>
+                    <p>Los campos marcados con <span aria-hidden="true">*</span><span className="solo-lectores">asterisco</span> son obligatorios.</p>
+
                     <div className="campo-incidencia">
                         <label className="etiqueta-incidencia" htmlFor="equipo-incidencia">
                             Equipo reportado <span aria-hidden="true">*</span>
@@ -136,80 +287,37 @@ export function RegistroIncidencias() {
                             <option value="3">Alta (Equipo inoperativo / urgente)</option>
                         </select>
                     </div>
-                </div>
 
-                <div className="campo-incidencia">
-                    <label className="etiqueta-incidencia" htmlFor="descripcion-incidencia">
-                        Descripción del problema <span aria-hidden="true">*</span>
-                    </label>
-                    <textarea
-                        id="descripcion-incidencia"
-                        name="descripcion"
-                        className="area-descripcion"
-                        minLength={3}
-                        maxLength={500}
-                        required
-                        aria-required="true"
-                        aria-describedby="ayuda-descripcion"
-                        placeholder="Ej. El monitor parpadea"
-                        onChange={(e) => setCaracteres(e.target.value.length)}
-                    />
-                    <small id="ayuda-descripcion">
-                        Describe detalladamente la falla (mínimo 3 caracteres). {caracteres}/500
-                    </small>
-                </div>
+                    <div className="campo-incidencia">
+                        <label className="etiqueta-incidencia" htmlFor="descripcion-incidencia">
+                            Descripción del problema <span aria-hidden="true">*</span>
+                        </label>
+                        <textarea
+                            id="descripcion-incidencia"
+                            name="descripcion"
+                            className="area-descripcion"
+                            minLength={3}
+                            maxLength={500}
+                            required
+                            aria-required="true"
+                            aria-describedby="ayuda-descripcion"
+                            placeholder="Ej. El monitor parpadea"
+                            onChange={(e) => setCaracteres(e.target.value.length)}
+                        />
+                        <small id="ayuda-descripcion">
+                            Describe detalladamente la falla (mínimo 3 caracteres). {caracteres}/500
+                        </small>
+                    </div>
 
-                <button type="submit" className="boton-reportar" disabled={enviando}>
-                    {enviando ? 'Registrando...' : 'Registrar incidencia'}
-                </button>
+                    <button type="submit" className="boton-reportar" disabled={enviando}>
+                        {enviando ? 'Registrando...' : 'Registrar incidencia'}
+                    </button>
 
-                {/* Las regiones existen siempre, para que el lector anuncie su contenido al cambiar */}
-                <div role="status">{exito && <p>{exito}</p>}</div>
-                <div role="alert">{error && <p>{error}</p>}</div>
-            </form>
+                    {/* Las regiones existen siempre, para que el lector anuncie su contenido al cambiar */}
+                    <div role="status">{exito && <p>{exito}</p>}</div>
+                </form>
+            </aside>
 
-            <section className="tarjeta-tabla-incidencias" aria-labelledby="titulo-mis-incidencias">
-                <h2 id="titulo-mis-incidencias" className="titulo-incidencia">
-                    Mis incidencias reportadas
-                </h2>
-
-                <table className="tabla-incidencias">
-                    <caption className="solo-lectores">
-                        Incidencias que has reportado, de la más reciente a la más antigua
-                    </caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">ID</th>
-                            <th scope="col">Equipo</th>
-                            <th scope="col">Descripción</th>
-                            <th scope="col">Prioridad</th>
-                            <th scope="col">Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {incidencias.length === 0 && (
-                            <tr>
-                                <td colSpan={5}>Aún no has reportado incidencias.</td>
-                            </tr>
-                        )}
-                        {incidencias.map((inc) => (
-                            <tr key={inc.inc_id}>
-                                <td>{inc.inc_id}</td>
-                                <td>
-                                    <span className="codigo-equipo-tag">{inc.equ_codigo}</span>
-                                </td>
-                                <td>{inc.inc_descripcion}</td>
-                                <td>{renderizarPrioridad(inc.inc_prioridad)}</td>
-                                <td>
-                                    <span className={`badge-incidencia ${CLASES_ESTADO[inc.inc_estado]}`}>
-                                        {ESTADOS_INCIDENCIA[inc.inc_estado]}
-                                    </span>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </section>
         </div>
     );
 }

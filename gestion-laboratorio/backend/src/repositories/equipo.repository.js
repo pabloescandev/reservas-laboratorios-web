@@ -9,20 +9,12 @@ async function findAll() {
 }
 
 async function findById(id) {
-    if (labId !== undefined && labId !== null) {
-        const sql = `
-            SELECT equ_id, equ_codigo, equ_tipo, equ_estado, lab_id
-            FROM LAB_EQUIPOS
-            WHERE lab_id = ?
-        `;
-        return await all(sql, [labId]);
-    }
-
     const sql = `
         SELECT equ_id, equ_codigo, equ_tipo, equ_estado, lab_id
         FROM LAB_EQUIPOS
+        WHERE equ_id = ?
     `;
-    return await all(sql, []);
+    return await get(sql, [id]);
 }
 
 async function findByCodigo(codigo) {
