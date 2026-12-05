@@ -231,3 +231,55 @@ a.opcion-menu[aria-current="page"] {
     padding: 32px;
   }
 }
+
+.cabecera-lateral {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.boton-menu {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+.boton-menu:hover { background: rgba(255, 255, 255, 0.15); }
+
+/* Ícono y texto alineados dentro de cada opción */
+a.opcion-menu {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+a.opcion-menu svg { flex: none; }
+
+/* Animación suave, salvo que el usuario pida menos movimiento */
+.barra-lateral { transition: width 0.2s ease; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+    .barra-lateral { transition: none; }
+}
+
+/* Menú contraído: solo íconos */
+.barra-lateral.colapsada { width: 72px; }
+
+.barra-lateral.colapsada .cabecera-lateral { justify-content: center; }
+.barra-lateral.colapsada a.opcion-menu { justify-content: center; padding-left: 0; padding-right: 0; }
+
+/* El texto se oculta visualmente pero sigue disponible para lectores de pantalla */
+.barra-lateral.colapsada .texto-opcion,
+.barra-lateral.colapsada .titulo-sistema {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

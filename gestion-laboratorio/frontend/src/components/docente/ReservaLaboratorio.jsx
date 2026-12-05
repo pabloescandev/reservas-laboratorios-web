@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { listarLaboratorios } from '../../services/laboratorioService';
 import {
     ESTADOS_RESERVA,
@@ -38,6 +38,7 @@ export function ReservaLaboratorio({ laboratorioInicialId = '' }) {
     const [enviando, setEnviando] = useState(false);
     const [error, setError] = useState('');
     const [exito, setExito] = useState('');
+    const campoLaboratorio = useRef(null);
 
     const cargarSolicitudes = useCallback(() => {
         listarReservas()
@@ -46,6 +47,7 @@ export function ReservaLaboratorio({ laboratorioInicialId = '' }) {
     }, []);
 
     useEffect(() => {
+        document.title = 'Reservar laboratorio - Gestión de laboratorios';
         listarLaboratorios()
             .then(setLaboratorios)
             .catch((err) => setError(err.message));
@@ -89,6 +91,7 @@ export function ReservaLaboratorio({ laboratorioInicialId = '' }) {
             setMotivo('');
             setFecha('');
             cargarSolicitudes();
+            campoLaboratorio.current?.focus();
         } catch (err) {
             setError(err.message);
         } finally {
@@ -101,7 +104,7 @@ export function ReservaLaboratorio({ laboratorioInicialId = '' }) {
         setExito('');
         try {
             await cancelarReserva(resId);
-            setExito('Solicitud cancelada.');
+            setExito(`Solicitud ${resId} cancelada.`);
             cargarSolicitudes();
         } catch (err) {
             setError(err.message);
@@ -113,8 +116,16 @@ export function ReservaLaboratorio({ laboratorioInicialId = '' }) {
     return (
         <div className="contenedor-reservas">
             {/* 1. Formulario para solicitar reserva de laboratorio */}
-            <form className="tarjeta-solicitud" onSubmit={handleCrearReserva}>
-                <h2 className="titulo-tarjeta">Reservar laboratorio</h2>
+            <form
+                className="tarjeta-solicitud"
+                onSubmit={handleCrearReserva}
+                aria-labelledby="titulo-reservar"
+                aria-busy={enviando}
+            >
+                <h1 id="titulo-reservar" className="titulo-tarjeta">Reservar laboratorio</h1>
+                <p className="ayuda-reserva">
+                    Todos los campos son obligatorios.
+                </p>
 
                 <div className="fila-doble-reserva">
                     <div className="campo-reserva">
@@ -122,6 +133,7 @@ export function ReservaLaboratorio({ laboratorioInicialId = '' }) {
                             Laboratorio:
                         </label>
                         <select
+                            ref={campoLaboratorio}
                             id="laboratorio"
                             className="selector-reserva"
                             value={labId}
@@ -165,6 +177,7 @@ export function ReservaLaboratorio({ laboratorioInicialId = '' }) {
                             value={horId}
                             onChange={(e) => setHorId(e.target.value)}
                             disabled={!labId || !fecha || franjas.length === 0}
+                            aria-describedby="ayuda-franja"
                             required
                         >
                             <option value="">
@@ -177,9 +190,14 @@ export function ReservaLaboratorio({ laboratorioInicialId = '' }) {
                                 </option>
                             ))}
                         </select>
-                        {sinFranjas && (
-                            <span className="ayuda-reserva">No hay franjas disponibles ese día.</span>
-                        )}
+                        {/* Región siempre presente: el lector anuncia el aviso al aparecer */}
+                        <span id="ayuda-franja" className="ayuda-reserva" role="status">
+                            {sinFranjas
+                                ? 'No hay franjas disponibles ese día.'
+                                : !labId || !fecha
+                                    ? 'Elige primero un laboratorio y una fecha.'
+                                    : ''}
+                        </span>
                     </div>
 
                     <div className="campo-reserva">
@@ -209,45 +227,48 @@ export function ReservaLaboratorio({ laboratorioInicialId = '' }) {
                         value={motivo}
                         onChange={(e) => setMotivo(e.target.value)}
                         required
-                        placeholder="Describe la práctica o actividad académica (mínimo 3 caracteres)"
+                        aria-describedby="ayuda-motivo"
                     />
+                    <small id="ayuda-motivo" className="ayuda-reserva">
+                        Describe la práctica o actividad académica (mínimo 3 caracteres). {motivo.length}/300
+                    </small>
                 </div>
-
-                {error && (
-                    <p className="mensaje-reserva mensaje-reserva-error" role="alert">
-                        {error}
-                    </p>
-                )}
-                {exito && (
-                    <p className="mensaje-reserva mensaje-reserva-exito" role="status">
-                        {exito}
-                    </p>
-                )}
 
                 <button type="submit" className="boton-solicitar" disabled={enviando}>
                     {enviando ? 'Enviando…' : 'Enviar solicitud'}
                 </button>
+
+                {/* Regiones siempre presentes, para que el lector anuncie su contenido al cambiar */}
+                <div role="alert">
+                    {error && <p className="mensaje-reserva mensaje-reserva-error">{error}</p>}
+                </div>
+                <div role="status">
+                    {exito && <p className="mensaje-reserva mensaje-reserva-exito">{exito}</p>}
+                </div>
             </form>
 
             {/* 2. Tabla de seguimiento con estado y mensaje de respuesta */}
-            <section className="tarjeta-historial">
-                <h2 className="titulo-tarjeta">Mis solicitudes de laboratorio</h2>
+            <section className="tarjeta-historial" aria-labelledby="titulo-solicitudes">
+                <h2 id="titulo-solicitudes" className="titulo-tarjeta">Mis solicitudes de laboratorio</h2>
 
                 {solicitudes.length === 0 ? (
                     <p className="ayuda-reserva">Todavía no tienes solicitudes.</p>
                 ) : (
                     <table className="tabla-solicitudes">
+                        <caption className="solo-lectores">
+                            Solicitudes de laboratorio que has enviado, con su estado y la respuesta del administrador
+                        </caption>
                         <thead>
                             <tr>
-                                <th>ID</th>
-                                <th>Laboratorio</th>
-                                <th>Fecha</th>
-                                <th>Franja</th>
-                                <th>Asignatura</th>
-                                <th>Motivo</th>
-                                <th>Estado</th>
-                                <th>Mensaje de respuesta</th>
-                                <th>Acción</th>
+                                <th scope="col">ID</th>
+                                <th scope="col">Laboratorio</th>
+                                <th scope="col">Fecha</th>
+                                <th scope="col">Franja</th>
+                                <th scope="col">Asignatura</th>
+                                <th scope="col">Motivo</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col">Mensaje de respuesta</th>
+                                <th scope="col">Acción</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -275,6 +296,7 @@ export function ReservaLaboratorio({ laboratorioInicialId = '' }) {
                                                 onClick={() => handleCancelar(reserva.res_id)}
                                             >
                                                 Cancelar
+                                                <span className="solo-lectores"> la solicitud {reserva.res_id}</span>
                                             </button>
                                         )}
                                     </td>
