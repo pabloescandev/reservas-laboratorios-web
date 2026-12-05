@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ESTADOS_RESERVA, cancelarReserva, listarReservas,} from '../../services/reservaService';
-import './ReservaLaboratorio.css';
+import {
+    ESTADOS_RESERVA,
+    cancelarReserva,
+    listarReservas,
+} from '../../services/reservaService';
+import './ListaReservas.css';
 
 const CLASES_ESTADO = {
     A: 'badge-estado estado-aprobada',
@@ -39,7 +43,12 @@ export function ListaReservas() {
 
     return (
         <section className="tarjeta-historial">
-            <h2 className="titulo-tarjeta">Mis solicitudes de laboratorio</h2>
+            <div className="encabezado-historial">
+                <h2 className="titulo-tarjeta">Mis solicitudes de laboratorio</h2>
+                <button type="button" className="boton-nueva-reserva">
+                    Nueva reserva
+                </button>
+            </div>
 
             {error && (
                 <p className="mensaje-reserva mensaje-reserva-error" role="alert">
