@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { IncidenciaItem } from './IncidenciaItem';
 import { ESTADOS_INCIDENCIA } from '../shared/estadosIncidencia';
 
 import './GestionIncidencias.css';
 
 const API = 'http://localhost:3001/api';
+
+const PRIORIDADES = { 3: 'Alta', 2: 'Media', 1: 'Baja' };
 
 async function pedir(ruta, opciones = {}) {
     const res = await fetch(`${API}${ruta}`, {
@@ -21,6 +23,8 @@ async function pedir(ruta, opciones = {}) {
 
 export function GestionIncidencias() {
     const [filtroEstado, setFiltroEstado] = useState('Todas');
+    const [filtroEquipo, setFiltroEquipo] = useState('');
+    const [filtroPrioridad, setFiltroPrioridad] = useState('');
     const [incidencias, setIncidencias] = useState([]);
     const [error, setError] = useState('');
     const [aviso, setAviso] = useState('');
@@ -50,9 +54,25 @@ export function GestionIncidencias() {
         }
     }
 
-    // Filtra por estado y ordena de mayor a menor prioridad (sin modificar el estado original)
+    // Códigos de equipo que aparecen en las incidencias, sin repetir y en orden alfabético
+    const codigosEquipo = useMemo(
+        () => [...new Set(incidencias.map((inc) => inc.equ_codigo))].sort(),
+        [incidencias]
+    );
+
+    // Cuántos filtros de la caja de opciones están en uso (para mostrarlo en el botón)
+    const filtrosActivos = (filtroEquipo ? 1 : 0) + (filtroPrioridad ? 1 : 0);
+
+    function limpiarFiltros() {
+        setFiltroEquipo('');
+        setFiltroPrioridad('');
+    }
+
+    // Filtra por estado, código de equipo y prioridad, y ordena de mayor a menor prioridad
     const incidenciasVisibles = incidencias
         .filter((inc) => filtroEstado === 'Todas' || inc.inc_estado === filtroEstado)
+        .filter((inc) => !filtroEquipo || inc.equ_codigo === filtroEquipo)
+        .filter((inc) => !filtroPrioridad || inc.inc_prioridad === Number(filtroPrioridad))
         .sort((a, b) => b.inc_prioridad - a.inc_prioridad);
 
     return (
@@ -73,6 +93,46 @@ export function GestionIncidencias() {
                         </button>
                     ))}
                 </div>
+
+                {/* Caja desplegable con los filtros por código de equipo y prioridad (#42) */}
+                <details className="caja-filtros-inc">
+                    <summary className="boton-filtro-inc">
+                        Más filtros{filtrosActivos > 0 && ` (${filtrosActivos})`}
+                    </summary>
+
+                    <div className="panel-filtros-inc">
+                        <label className="campo-filtro-inc">
+                            Código de equipo
+                            <select value={filtroEquipo} onChange={(e) => setFiltroEquipo(e.target.value)}>
+                                <option value="">Todos</option>
+                                {codigosEquipo.map((codigo) => (
+                                    <option key={codigo} value={codigo}>{codigo}</option>
+                                ))}
+                            </select>
+                        </label>
+
+                        <label className="campo-filtro-inc">
+                            Prioridad
+                            <select value={filtroPrioridad} onChange={(e) => setFiltroPrioridad(e.target.value)}>
+                                <option value="">Todas</option>
+                                {Object.entries(PRIORIDADES)
+                                    .sort(([a], [b]) => b - a)
+                                    .map(([nivel, texto]) => (
+                                        <option key={nivel} value={nivel}>{texto} ({nivel})</option>
+                                    ))}
+                            </select>
+                        </label>
+
+                        <button
+                            type="button"
+                            className="boton-limpiar-filtros-inc"
+                            onClick={limpiarFiltros}
+                            disabled={filtrosActivos === 0}
+                        >
+                            Limpiar filtros
+                        </button>
+                    </div>
+                </details>
             </div>
 
             {/* Regiones siempre presentes, para que el lector anuncie su contenido al cambiar */}

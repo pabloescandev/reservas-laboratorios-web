@@ -246,3 +246,91 @@
     outline: 3px solid #0e7490;
     outline-offset: 2px;
 }
+
+/* ===== Caja desplegable de filtros por equipo y prioridad (#42) ===== */
+.caja-filtros-inc {
+    position: relative;
+}
+
+.caja-filtros-inc > summary {
+    list-style: none;
+    display: inline-block;
+}
+
+.caja-filtros-inc > summary::-webkit-details-marker {
+    display: none;
+}
+
+.caja-filtros-inc > summary::after {
+    content: ' ▾';
+}
+
+.caja-filtros-inc[open] > summary {
+    background-color: #ecfeff;
+    border-color: #0891b2;
+    color: #0e7490;
+}
+
+.panel-filtros-inc {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+.campo-filtro-inc {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #475569;
+}
+
+.campo-filtro-inc select {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #0f172a;
+    background-color: #ffffff;
+}
+
+.boton-limpiar-filtros-inc {
+    height: 36px;
+    background: none;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    color: #475569;
+    cursor: pointer;
+}
+
+.boton-limpiar-filtros-inc:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.caja-filtros-inc > summary:focus-visible,
+.campo-filtro-inc select:focus-visible,
+.boton-limpiar-filtros-inc:focus-visible {
+    outline: 3px solid #0e7490;
+    outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+    .panel-filtros-inc {
+        position: absolute;
+        right: 0;
+        z-index: 10;
+        width: 260px;
+    }
+}
