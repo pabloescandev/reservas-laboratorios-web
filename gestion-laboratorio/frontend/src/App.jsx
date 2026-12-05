@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router';
 import { LoginPage } from './pages/LoginPage';
 import { LaboratoriosCatalogoPage } from './pages/LaboratoriosCatalogoPage';
+import { CalendarioLaboratorioPage } from './pages/CalendarioLaboratorioPage';
 import { AdminUsuariosPage } from './pages/AdminUsuariosPage';
 import { AdminLaboratoriosPage } from './pages/AdminLaboratoriosPage';
 import { AdminEquiposPage } from './pages/AdminEquiposPage';
@@ -14,10 +15,26 @@ import { AdminReportesPage } from './pages/AdminReportesPage';
 
 const ROLES = { A: 'Administrador', D: 'Docente', E: 'Estudiante' };
 
-function PaginaInicio() {
-  const usuario = JSON.parse(localStorage.getItem('usuario'));
+function obtenerUsuarioSesion() {
+  try {
+    return JSON.parse(localStorage.getItem('usuario'));
+  } catch {
+    return null;
+  }
+}
 
-  // Sin sesión, regresa al login
+function RutaAutenticada({ children }) {
+  const usuario = obtenerUsuarioSesion();
+
+  if (!usuario) return <Navigate to="/" replace />;
+  if (!ROLES[usuario.usu_rol]) return <Navigate to="/" replace />;
+
+  return children;
+}
+
+function PaginaInicio() {
+  const usuario = obtenerUsuarioSesion();
+
   if (!usuario) return <Navigate to="/" replace />;
 
   return (
@@ -28,8 +45,19 @@ function PaginaInicio() {
   );
 }
 
+function PaginaCalendarioLaboratorio() {
+  const usuario = obtenerUsuarioSesion();
+
+  return (
+    <CalendarioLaboratorioPage
+      rol={ROLES[usuario.usu_rol]}
+      nombreUsuario={`${usuario.usu_nombres} ${usuario.usu_apellidos}`}
+    />
+  );
+}
+
 function RutaAdmin({ children }) {
-  const usuario = JSON.parse(localStorage.getItem('usuario'));
+  const usuario = obtenerUsuarioSesion();
 
   if (!usuario) return <Navigate to="/" replace />;
   if (usuario.usu_rol !== 'A') return <Navigate to="/inicio" replace />;
@@ -38,7 +66,7 @@ function RutaAdmin({ children }) {
 }
 
 function RutaDocente({ children }) {
-  const usuario = JSON.parse(localStorage.getItem('usuario'));
+  const usuario = obtenerUsuarioSesion();
 
   if (!usuario) return <Navigate to="/" replace />;
   if (usuario.usu_rol !== 'D') return <Navigate to="/inicio" replace />;
@@ -47,7 +75,7 @@ function RutaDocente({ children }) {
 }
 
 function RutaEstudiante({ children }) {
-  const usuario = JSON.parse(localStorage.getItem('usuario'));
+  const usuario = obtenerUsuarioSesion();
 
   if (!usuario) return <Navigate to="/" replace />;
   if (usuario.usu_rol !== 'E') return <Navigate to="/inicio" replace />;
@@ -56,7 +84,7 @@ function RutaEstudiante({ children }) {
 }
 
 function RutaIncidencias({ children }) {
-  const usuario = JSON.parse(localStorage.getItem('usuario'));
+  const usuario = obtenerUsuarioSesion();
 
   if (!usuario) return <Navigate to="/" replace />;
   if (!['D', 'E'].includes(usuario.usu_rol)) return <Navigate to="/inicio" replace />;
@@ -65,7 +93,7 @@ function RutaIncidencias({ children }) {
 }
 
 function PaginaUsuarios() {
-  const usuario = JSON.parse(localStorage.getItem('usuario'));
+  const usuario = obtenerUsuarioSesion();
 
   return (
     <AdminUsuariosPage
@@ -76,12 +104,17 @@ function PaginaUsuarios() {
 }
 
 function PaginaReportes() {
-  const usuario = JSON.parse(localStorage.getItem('usuario'));
-  return <AdminReportesPage rol="Administrador" nombreUsuario={`${usuario.usu_nombres} ${usuario.usu_apellidos}`} />;
+  const usuario = obtenerUsuarioSesion();
+  return (
+    <AdminReportesPage
+      rol="Administrador"
+      nombreUsuario={`${usuario.usu_nombres} ${usuario.usu_apellidos}`}
+    />
+  );
 }
 
 function PaginaIncidenciasAdmin() {
-  const usuario = JSON.parse(localStorage.getItem('usuario'));
+  const usuario = obtenerUsuarioSesion();
 
   return (
     <AdminIncidenciasPage
@@ -92,7 +125,7 @@ function PaginaIncidenciasAdmin() {
 }
 
 function PaginaLaboratorios() {
-  const usuario = JSON.parse(localStorage.getItem('usuario'));
+  const usuario = obtenerUsuarioSesion();
 
   return (
     <AdminLaboratoriosPage
@@ -103,7 +136,7 @@ function PaginaLaboratorios() {
 }
 
 function PaginaEquipos() {
-  const usuario = JSON.parse(localStorage.getItem('usuario'));
+  const usuario = obtenerUsuarioSesion();
 
   return (
     <AdminEquiposPage
@@ -114,7 +147,7 @@ function PaginaEquipos() {
 }
 
 function PaginaHorarios() {
-  const usuario = JSON.parse(localStorage.getItem('usuario'));
+  const usuario = obtenerUsuarioSesion();
 
   return (
     <AdminHorariosPage
@@ -125,7 +158,7 @@ function PaginaHorarios() {
 }
 
 function PaginaReservasEstudiante() {
-  const usuario = JSON.parse(localStorage.getItem('usuario'));
+  const usuario = obtenerUsuarioSesion();
 
   return (
     <EstudianteReservasPage
@@ -136,7 +169,7 @@ function PaginaReservasEstudiante() {
 }
 
 function PaginaReservas() {
-  const usuario = JSON.parse(localStorage.getItem('usuario'));
+  const usuario = obtenerUsuarioSesion();
 
   return (
     <AdminReservasPage
@@ -147,7 +180,7 @@ function PaginaReservas() {
 }
 
 function PaginaReservasDocente() {
-  const usuario = JSON.parse(localStorage.getItem('usuario'));
+  const usuario = obtenerUsuarioSesion();
 
   return (
     <DocenteMisReservasPage
@@ -158,7 +191,7 @@ function PaginaReservasDocente() {
 }
 
 function PaginaIncidencias() {
-  const usuario = JSON.parse(localStorage.getItem('usuario'));
+  const usuario = obtenerUsuarioSesion();
 
   return (
     <IncidenciasPage
@@ -174,6 +207,15 @@ function App() {
       <Routes>
         <Route path="/" element={<LoginPage />} />
         <Route path="/inicio" element={<PaginaInicio />} />
+
+        <Route
+          path="/calendario-laboratorio"
+          element={
+            <RutaAutenticada>
+              <PaginaCalendarioLaboratorio />
+            </RutaAutenticada>
+          }
+        />
 
         <Route
           path="/admin/usuarios"
@@ -220,10 +262,10 @@ function App() {
           element={<RutaAdmin><PaginaIncidenciasAdmin /></RutaAdmin>}
         />
 
-        <Route path="/admin/reportes"
-         element={<RutaAdmin><PaginaReportes /></RutaAdmin>} 
-         />
-
+        <Route
+          path="/admin/reportes"
+          element={<RutaAdmin><PaginaReportes /></RutaAdmin>}
+        />
       </Routes>
     </BrowserRouter>
   );

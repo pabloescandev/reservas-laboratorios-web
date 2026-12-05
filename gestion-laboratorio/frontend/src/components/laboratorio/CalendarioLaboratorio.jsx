@@ -1,0 +1,306 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { listarLaboratorios } from '../../services/laboratorioService';
+import { obtenerDisponibilidad } from '../../services/reservaService';
+import { TarjetaDia } from './TarjetaDia';
+import './CalendarioLaboratorio.css';
+
+const DIAS_SEMANA = [
+    { numero: 1, nombre: 'Lunes' },
+    { numero: 2, nombre: 'Martes' },
+    { numero: 3, nombre: 'Miércoles' },
+    { numero: 4, nombre: 'Jueves' },
+    { numero: 5, nombre: 'Viernes' },
+    { numero: 6, nombre: 'Sábado' },
+];
+
+function normalizarLaboratorio(lab) {
+    return {
+        id: lab.lab_id ?? lab.id,
+        nombre: lab.lab_nombre ?? lab.nombre ?? '',
+    };
+}
+
+function formatearFranja(entrada, salida) {
+    return `${entrada} - ${salida}`;
+}
+
+function obtenerLunesDeSemana(fechaBase) {
+    const copia = new Date(fechaBase);
+    copia.setHours(0, 0, 0, 0);
+    const diaActual = copia.getDay();
+    const desplazamiento = diaActual === 0 ? -6 : 1 - diaActual;
+    copia.setDate(copia.getDate() + desplazamiento);
+    return copia;
+}
+
+function formatearFechaISO(fecha) {
+    const anio = fecha.getFullYear();
+    const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+    const dia = String(fecha.getDate()).padStart(2, '0');
+    return `${anio}-${mes}-${dia}`;
+}
+
+function construirAgendaPorDia(disponibilidad) {
+    const agendaPorDia = {};
+    const mapaFranjas = new Map();
+
+    const dias = Array.isArray(disponibilidad?.dias) ? disponibilidad.dias : [];
+
+    dias.forEach((dia) => {
+        const diaNumero = Number(dia.diaSemana);
+        if (!agendaPorDia[diaNumero]) {
+            agendaPorDia[diaNumero] = {};
+        }
+
+        const franjas = Array.isArray(dia.franjas) ? dia.franjas : [];
+        franjas.forEach((franja) => {
+            const etiqueta = formatearFranja(franja.entrada, franja.salida);
+
+            if (!mapaFranjas.has(etiqueta)) {
+                mapaFranjas.set(etiqueta, {
+                    etiqueta,
+                    entrada: franja.entrada,
+                    salida: franja.salida,
+                });
+            }
+
+            let estado = 'libre';
+            if (franja.estado === 'bloqueada') {
+                estado = 'bloqueada';
+            } else if (franja.estado === 'reservada') {
+                estado = 'reservada';
+            }
+
+            agendaPorDia[diaNumero][etiqueta] = { estado };
+        });
+    });
+
+    const franjasOrdenadas = Array.from(mapaFranjas.values()).sort((a, b) =>
+        a.etiqueta.localeCompare(b.etiqueta)
+    );
+
+    return {
+        agendaPorDia,
+        franjas: franjasOrdenadas,
+    };
+}
+
+export function CalendarioLaboratorio({
+    laboratorioIdExterno = '',
+    onSeleccionarFranja,
+}) {
+    const [laboratorios, setLaboratorios] = useState([]);
+    const [labSeleccionado, setLabSeleccionado] = useState(laboratorioIdExterno);
+    const [lunesActual, setLunesActual] = useState(() => obtenerLunesDeSemana(new Date()));
+    const [agendaPorDia, setAgendaPorDia] = useState({});
+    const [franjas, setFranjas] = useState([]);
+    const [franjaSenalada, setFranjaSenalada] = useState(null);
+    const [cargando, setCargando] = useState(false);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        if (laboratorioIdExterno !== '' && laboratorioIdExterno !== undefined) {
+            setLabSeleccionado(Number(laboratorioIdExterno));
+            setFranjaSenalada(null);
+        }
+    }, [laboratorioIdExterno]);
+
+    useEffect(() => {
+        let activo = true;
+        listarLaboratorios()
+            .then((data) => {
+                if (!activo) return;
+                const lista = Array.isArray(data) ? data.map(normalizarLaboratorio) : [];
+                setLaboratorios(lista);
+                if (lista.length > 0) {
+                    setLabSeleccionado((actual) => actual || lista[0].id);
+                }
+            })
+            .catch((err) => {
+                if (!activo) return;
+                setError(err.message || 'No se pudieron cargar los laboratorios.');
+            });
+
+        return () => {
+            activo = false;
+        };
+    }, []);
+
+    const cargarDisponibilidad = useCallback(async (idLab, fechaLunes) => {
+        if (!idLab) {
+            setAgendaPorDia({});
+            setFranjas([]);
+            return;
+        }
+
+        try {
+            setCargando(true);
+            setError('');
+            const fechaSemanaISO = formatearFechaISO(fechaLunes);
+            const data = await obtenerDisponibilidad(idLab, fechaSemanaISO);
+            const construida = construirAgendaPorDia(data);
+            setAgendaPorDia(construida.agendaPorDia);
+            setFranjas(construida.franjas);
+        } catch (err) {
+            setError(err.message || 'No se pudo cargar la disponibilidad del laboratorio.');
+        } finally {
+            setCargando(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        if (labSeleccionado !== '') {
+            cargarDisponibilidad(labSeleccionado, lunesActual);
+        }
+    }, [labSeleccionado, lunesActual, cargarDisponibilidad]);
+
+    const diasConFecha = useMemo(() => {
+        return DIAS_SEMANA.map((dia, indice) => {
+            const fechaDia = new Date(lunesActual);
+            fechaDia.setDate(lunesActual.getDate() + indice);
+            return {
+                ...dia,
+                fechaISO: formatearFechaISO(fechaDia),
+            };
+        });
+    }, [lunesActual]);
+
+    function cambiarSemana(deltaSemanas) {
+        setFranjaSenalada(null);
+        setLunesActual((prev) => {
+            const siguiente = new Date(prev);
+            siguiente.setDate(prev.getDate() + deltaSemanas * 7);
+            return siguiente;
+        });
+    }
+
+    function irHoy() {
+        setFranjaSenalada(null);
+        setLunesActual(obtenerLunesDeSemana(new Date()));
+    }
+
+    function handleCambioLaboratorio(e) {
+        const nuevoId = Number(e.target.value);
+        setLabSeleccionado(nuevoId);
+        setFranjaSenalada(null);
+        if (onSeleccionarFranja) {
+            onSeleccionarFranja(null);
+        }
+    }
+
+    function handleToggleSenalarFranja(datosFranja) {
+        const yaSenalada =
+            franjaSenalada &&
+            franjaSenalada.labId === Number(labSeleccionado) &&
+            franjaSenalada.diaNumero === datosFranja.diaNumero &&
+            franjaSenalada.etiqueta === datosFranja.etiqueta;
+
+        const siguienteSeleccion = yaSenalada
+            ? null
+            : {
+                  ...datosFranja,
+                  labId: Number(labSeleccionado),
+              };
+
+        setFranjaSenalada(siguienteSeleccion);
+        if (onSeleccionarFranja) {
+            onSeleccionarFranja(siguienteSeleccion);
+        }
+    }
+
+    const finSemanaISO = diasConFecha[diasConFecha.length - 1]?.fechaISO || '';
+
+    return (
+        <section className="calendario-lab-contenedor" aria-label="Calendario de laboratorio">
+            <div className="calendario-lab-barra">
+                <div className="calendario-lab-selector">
+                    <label htmlFor="selector-lab-calendario" className="calendario-lab-etiqueta">
+                        Laboratorio
+                    </label>
+                    <select
+                        id="selector-lab-calendario"
+                        className="calendario-lab-select"
+                        value={labSeleccionado}
+                        onChange={handleCambioLaboratorio}
+                    >
+                        {laboratorios.map((lab) => (
+                            <option key={lab.id} value={lab.id}>
+                                {lab.nombre}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <div className="calendario-lab-navegacion">
+                    <button
+                        type="button"
+                        className="calendario-btn-nav"
+                        onClick={() => cambiarSemana(-1)}
+                    >
+                        Anterior
+                    </button>
+                    <button
+                        type="button"
+                        className="calendario-btn-nav calendario-btn-hoy"
+                        onClick={irHoy}
+                    >
+                        Hoy
+                    </button>
+                    <button
+                        type="button"
+                        className="calendario-btn-nav"
+                        onClick={() => cambiarSemana(1)}
+                    >
+                        Siguiente
+                    </button>
+                    <span className="calendario-rango-semana">
+                        {formatearFechaISO(lunesActual)} — {finSemanaISO}
+                    </span>
+                </div>
+
+                <div className="calendario-leyenda">
+                    <span className="calendario-leyenda-item">
+                        <span className="muestra-color muestra-libre" /> Libre
+                    </span>
+                    <span className="calendario-leyenda-item">
+                        <span className="muestra-color muestra-senalada" /> Señalada
+                    </span>
+                    <span className="calendario-leyenda-item">
+                        <span className="muestra-color muestra-reservada" /> Reservada
+                    </span>
+                    <span className="calendario-leyenda-item">
+                        <span className="muestra-color muestra-bloqueada" /> Bloqueada
+                    </span>
+                </div>
+            </div>
+
+            {error && (
+                <p className="calendario-mensaje-error" role="alert">
+                    {error}
+                </p>
+            )}
+
+            {cargando ? (
+                <div className="calendario-estado-carga">Cargando franjas...</div>
+            ) : (
+                <div className="calendario-cuadricula-dias">
+                    {diasConFecha.map((dia) => (
+                        <TarjetaDia
+                            key={dia.numero}
+                            dia={dia}
+                            fechaISO={dia.fechaISO}
+                            franjas={franjas}
+                            agendaDia={agendaPorDia[dia.numero] || {}}
+                            franjaSenalada={
+                                franjaSenalada?.labId === Number(labSeleccionado)
+                                    ? franjaSenalada
+                                    : null
+                            }
+                            onSeleccionarFranja={handleToggleSenalarFranja}
+                        />
+                    ))}
+                </div>
+            )}
+        </section>
+    );
+}

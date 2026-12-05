@@ -17,15 +17,18 @@ const OPCIONES_POR_ROL = {
         { texto: 'Gestión de laboratorios', ruta: '/admin/laboratorios' },
         { texto: 'Gestión de equipos', ruta: '/admin/equipos' },
         { texto: 'Gestión de horarios', ruta: '/admin/horarios' },
+        { texto: 'Calendario de laboratorio', ruta: '/calendario-laboratorio' },
         { texto: 'Gestión de reservas', ruta: '/admin/reservas' },
         { texto: 'Gestión de incidencias', ruta: '/admin/incidencias' },
         { texto: 'Reportes', ruta: '/admin/reportes' },
     ],
     Estudiante: [
+        { texto: 'Calendario de laboratorio', ruta: '/calendario-laboratorio' },
         { texto: 'Reserva de puesto/equipo', ruta: '/estudiante/reservas' },
         { texto: 'Reporte de incidencia', ruta: '/incidencias' },
     ],
     Docente: [
+        { texto: 'Calendario de laboratorio', ruta: '/calendario-laboratorio' },
         { texto: 'Reserva de laboratorio', ruta: '/docente/reservas' },
         { texto: 'Reporte de incidencia', ruta: '/incidencias' },
     ],

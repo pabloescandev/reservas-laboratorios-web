@@ -1,0 +1,263 @@
+.calendario-lab-contenedor {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    color: #0f172a;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    box-sizing: border-box;
+}
+
+.calendario-lab-barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.calendario-lab-selector {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.calendario-lab-etiqueta {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.calendario-lab-select {
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.calendario-lab-navegacion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.calendario-btn-nav {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.calendario-btn-nav:hover {
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+.calendario-btn-hoy {
+    border-color: #0891b2;
+    color: #0891b2;
+    font-weight: 600;
+}
+
+.calendario-rango-semana {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    margin-left: 4px;
+}
+
+.calendario-leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #475569;
+}
+
+.calendario-leyenda-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.muestra-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.muestra-libre {
+    background-color: #f0fdf4;
+    border: 1px solid #86efac;
+}
+
+.muestra-senalada {
+    background-color: #0891b2;
+    border: 1px solid #0e7490;
+}
+
+.muestra-reservada {
+    background-color: #2563eb;
+    border: 1px solid #1d4ed8;
+}
+
+.muestra-bloqueada {
+    background-color: #dc2626;
+    border: 1px solid #b91c1c;
+}
+
+.calendario-cuadricula-dias {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.tarjeta-dia {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px;
+}
+
+.encabezado-dia {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.nombre-dia {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.fecha-dia {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.lista-franjas {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.franja-item {
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 8px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    box-sizing: border-box;
+}
+
+.franja-libre {
+    background-color: #f0fdf4;
+    border: 1px solid #86efac;
+    color: #166534;
+    cursor: pointer;
+}
+
+.franja-libre:hover {
+    background-color: #dcfce7;
+    transform: translateY(-1px);
+}
+
+/* Franja señalada para reservar */
+.franja-senalada {
+    background-color: #0891b2;
+    border: 2px solid #0e7490;
+    color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.22);
+}
+
+.franja-senalada:hover {
+    background-color: #0e7490;
+}
+
+/* Ocupada por reserva -> Azul */
+.franja-reservada {
+    background-color: #2563eb;
+    border: 1px solid #1d4ed8;
+    color: #ffffff;
+    cursor: not-allowed;
+}
+
+/* Ocupada por bloqueo -> Rojo */
+.franja-bloqueada {
+    background-color: #dc2626;
+    border: 1px solid #b91c1c;
+    color: #ffffff;
+    cursor: not-allowed;
+}
+
+.franja-sin-atencion {
+    background-color: #f1f5f9;
+    border: 1px dashed #cbd5e1;
+    color: #94a3b8;
+    cursor: default;
+}
+
+.lista-franjas-vacia {
+    min-height: 80px;
+    align-items: center;
+    justify-content: center;
+}
+
+.franja-vacia-texto {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.calendario-estado-carga,
+.calendario-mensaje-error {
+    margin: 0;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.calendario-estado-carga {
+    background-color: #f8fafc;
+    color: #475569;
+    text-align: center;
+}
+
+.calendario-mensaje-error {
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
