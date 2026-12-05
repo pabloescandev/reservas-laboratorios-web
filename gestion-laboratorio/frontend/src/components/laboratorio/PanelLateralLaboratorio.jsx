@@ -1,7 +1,10 @@
+import { Equipo } from './Equipo';
 import './PanelLateralLaboratorio.css';
 
 export function PanelLateralLaboratorio({
     laboratorio,
+    equipos = [],
+    cargandoEquipos = false,
     franjaSenalada,
     abierto,
     onToggleAbrir,
@@ -72,6 +75,34 @@ export function PanelLateralLaboratorio({
                             </p>
                         )}
                     </div>
+                    
+                    <section className="seccion-equipos-panel" aria-label="Dispositivos del laboratorio">
+                        <div className="encabezado-equipos-panel">
+                            <span className="etiqueta-seccion-panel">Dispositivos</span>
+                            <span className="contador-equipos-panel">{equipos.length}</span>
+                        </div>
+
+                        {cargandoEquipos ? (
+                            <p className="texto-resumen-vacio">Cargando dispositivos...</p>
+                        ) : equipos.length === 0 ? (
+                            <p className="texto-resumen-vacio">
+                                No hay dispositivos registrados en este laboratorio.
+                            </p>
+                        ) : (
+                            <div className="lista-equipos-panel">
+                                {equipos.map((item) => (
+                                    <Equipo
+                                        key={item.equ_id ?? `${item.equ_codigo}-${item.equ_tipo}`}
+                                        equipo={item}
+                                        mostrarCodigo
+                                        mostrarTipo
+                                        mostrarEstado
+                                        compacto
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </section>
                 </div>
             )}
         </aside>

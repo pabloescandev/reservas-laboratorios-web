@@ -3,6 +3,7 @@ import { listarLaboratorios } from '../../services/laboratorioService';
 import { obtenerDisponibilidad } from '../../services/reservaService';
 import { TarjetaDia } from './TarjetaDia';
 import { PanelLateralLaboratorio } from './PanelLateralLaboratorio';
+import { listarEquipos } from '../../services/equipoService';
 import './CalendarioLaboratorio.css';
 
 const DIAS_SEMANA = [
@@ -102,6 +103,8 @@ export function CalendarioLaboratorio({
     const [panelAbierto, setPanelAbierto] = useState(true);
     const [cargando, setCargando] = useState(false);
     const [error, setError] = useState('');
+    const [equiposLab, setEquiposLab] = useState([]);
+    const [cargandoEquipos, setCargandoEquipos] = useState(false);
 
     useEffect(() => {
         if (laboratorioIdExterno !== '' && laboratorioIdExterno !== undefined) {
@@ -221,6 +224,36 @@ export function CalendarioLaboratorio({
 
     const finSemanaISO = diasConFecha[diasConFecha.length - 1]?.fechaISO || '';
 
+    useEffect(() => {
+        if (labSeleccionado === '' || labSeleccionado === undefined) {
+            setEquiposLab([]);
+            return;
+        }
+
+        let activo = true;
+        setCargandoEquipos(true);
+
+        listarEquipos({ labId: Number(labSeleccionado) })
+            .then((data) => {
+                if (!activo) return;
+                const lista = Array.isArray(data)
+                    ? data.filter((eq) => Number(eq.lab_id) === Number(labSeleccionado))
+                    : [];
+                setEquiposLab(lista);
+            })
+            .catch(() => {
+                if (!activo) return;
+                setEquiposLab([]);
+            })
+            .finally(() => {
+                if (activo) setCargandoEquipos(false);
+            });
+
+        return () => {
+            activo = false;
+        };
+    }, [labSeleccionado]);
+
     return (
         <>
             <section
@@ -322,6 +355,8 @@ export function CalendarioLaboratorio({
 
             <PanelLateralLaboratorio
                 laboratorio={laboratorioActual}
+                equipos={equiposLab}
+                cargandoEquipos={cargandoEquipos}
                 franjaSenalada={
                     franjaSenalada?.lab_id === Number(labSeleccionado)
                         ? franjaSenalada
