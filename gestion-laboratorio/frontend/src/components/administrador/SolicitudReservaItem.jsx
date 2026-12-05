@@ -1,10 +1,12 @@
+import { ChevronRight } from 'lucide-react';
+
 const CLASES_ESTADO = {
     A: 'badge-reserva-admin estado-aprobado',
     R: 'badge-reserva-admin estado-denegado',
     P: 'badge-reserva-admin estado-pendiente',
 };
 
-export function SolicitudReservaItem({ solicitud, onResponder }) {
+export function SolicitudReservaItem({ solicitud, onResponder, seleccionada, onSeleccionar }) {
     const idTitulo = `solicitud-${solicitud.id}`;
     const idAyuda = `ayuda-respuesta-${solicitud.id}`;
 
@@ -21,11 +23,12 @@ export function SolicitudReservaItem({ solicitud, onResponder }) {
     const pendiente = solicitud.codigoEstado === 'P';
 
     return (
-        <article className="tarjeta-item-reserva" aria-labelledby={idTitulo}>
+        <article className={`tarjeta-item-reserva ${seleccionada ? 'seleccionada' : ''}`} aria-labelledby={idTitulo}>
             {/* Izquierda: Información de la solicitud */}
             <div className="info-solicitud">
                 <div className="cabecera-item">
                     <h3 id={idTitulo} className="id-y-lab">
+                        {seleccionada && <ChevronRight className="indicador-seleccion" size={16} aria-hidden="true" />}
                         #{solicitud.id} — {solicitud.laboratorio}
                     </h3>
                     <span className={CLASES_ESTADO[solicitud.codigoEstado] || 'badge-reserva-admin'}>
@@ -49,6 +52,17 @@ export function SolicitudReservaItem({ solicitud, onResponder }) {
                 <p className="motivo-texto">
                     <strong>Motivo:</strong> {solicitud.motivo}
                 </p>
+
+                <button
+                    type="button"
+                    className="boton-ver-horario"
+                    aria-pressed={seleccionada}
+                    onClick={onSeleccionar}
+                >
+                    Ver horario del día
+                    <span className="solo-lectores"> de la solicitud {solicitud.id}</span>
+                </button>
+
             </div>
 
             {/* Derecha: Campo de mensaje y botones de decisión */}

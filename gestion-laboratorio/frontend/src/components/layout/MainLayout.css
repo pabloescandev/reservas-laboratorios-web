@@ -235,9 +235,10 @@ a.opcion-menu[aria-current="page"] {
 .cabecera-lateral {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    justify-content: flex-start;
 }
+
+
 
 .boton-menu {
     flex: none;
@@ -265,6 +266,10 @@ a.opcion-menu svg { flex: none; }
 .barra-lateral { transition: width 0.2s ease; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
     .barra-lateral { transition: none; }
+}
+
+.barra-superior .titulo-sistema {
+    margin: 0 auto 0 0;
 }
 
 /* Menú contraído: solo íconos */

@@ -1,0 +1,23 @@
+.mini-horario {
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+.mini-titulo { margin: 0 0 4px; font-size: 18px; color: #0f172a; }
+.mini-subtitulo { margin: 0 0 14px; color: #475569; font-size: 14px; }
+.mini-vacio { margin: 4px 0 0; color: #475569; font-size: 13px; }
+.mini-error { color: #991b1b; }
+
+.mini-tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mini-tabla th, .mini-tabla td { padding: 8px 10px; border: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+.mini-tabla thead th { background: #f8fafc; color: #475569; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.mini-hora { width: 1%; white-space: nowrap; font-weight: 600; background: #f8fafc; color: #334155; }
+
+.mini-celda { display: table-cell; }
+.mini-celda .mini-detalle { display: block; margin-top: 2px; font-size: 12px; }
+
+/* Verde = libre, rojo = ocupada; el texto también lo indica */
+.mini-libre { background: #dcfce7; color: #166534; }
+.mini-ocupada { background: #fee2e2; color: #991b1b; }

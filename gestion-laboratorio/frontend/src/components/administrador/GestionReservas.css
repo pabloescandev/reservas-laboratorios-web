@@ -343,3 +343,48 @@
     outline: 3px solid #0e7490;
     outline-offset: 2px;
 }
+
+.reservas-dos-columnas { display: grid; gap: 20px; grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 1100px) {
+    .reservas-dos-columnas { grid-template-columns: minmax(300px, 380px) 1fr; }
+    .reservas-dos-columnas > .mini-horario { position: sticky; top: 16px; }
+}
+
+.tarjeta-item-reserva.seleccionada { outline: 2px solid #0e7490; }
+.boton-ver-horario {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    height: 36px;
+    padding: 0 14px;
+    background: #ffffff;
+    border: 1.5px solid #0e7490;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0e7490;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.boton-ver-horario:hover {
+    background: #ecfeff;
+}
+
+.boton-ver-horario:active {
+    transform: translateY(1px);
+}
+
+.boton-ver-horario:focus-visible {
+    outline: 3px solid #0e7490;
+    outline-offset: 2px;
+}
+
+.indicador-seleccion {
+    display: inline-block;
+    vertical-align: -2px;
+    margin-right: 4px;
+    color: currentColor;
+}

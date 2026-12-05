@@ -62,7 +62,6 @@ export function MainLayout({ rol, nombreUsuario, children }) {
             {/* Barra lateral */}
             <div className={`barra-lateral ${colapsada ? 'colapsada' : ''}`}>
                 <div className="cabecera-lateral">
-                    <p className="titulo-sistema">Gestión de laboratorios</p>
 
                     <button
                         type="button"
@@ -105,6 +104,8 @@ export function MainLayout({ rol, nombreUsuario, children }) {
             {/* Columna derecha: Barra superior + Contenido */}
             <div className="zona-derecha">
                 <header className="barra-superior">
+                    <p className="titulo-sistema">Gestión de laboratorios</p>
+                    
                     <span>
                         <span className="solo-lectores">Rol: </span>
                         {rol}
