@@ -184,20 +184,77 @@
   color: #0f172a;
 }
 
-/* Vacío por ahora: aquí van los selects de búsqueda del #37 */
+/* Filtros de búsqueda (#37): en celular uno debajo de otro */
 .filtros-usuarios {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: 10px;
 }
 
-.filtros-usuarios:empty {
-  display: none;
+.campo-filtro-usuarios {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 140px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.campo-busqueda-usuarios {
+  flex: 2 1 220px;
+}
+
+.filtros-usuarios .caja-texto,
+.filtros-usuarios .lista-opciones {
+  height: 38px;
+  font-size: 14px;
+}
+
+.boton-limpiar-filtros-usuarios {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.boton-limpiar-filtros-usuarios:hover:not(:disabled) {
+  background-color: #f1f5f9;
+}
+
+.boton-limpiar-filtros-usuarios:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.boton-limpiar-filtros-usuarios:focus-visible {
+  outline: 3px solid #0e7490;
+  outline-offset: 2px;
+}
+
+.conteo-usuarios {
+  margin: 0;
+  font-size: 13px;
+  color: #475569;
 }
 
 .boton-nuevo-usuario {
   margin-top: 0;
   margin-left: auto;
+  /* El botón va pegado al título y los filtros debajo, también en celular */
+  order: 1;
+}
+
+.cabecera-usuarios .filtros-usuarios {
+  order: 2;
 }
 
 /* Botón Editar de cada fila */

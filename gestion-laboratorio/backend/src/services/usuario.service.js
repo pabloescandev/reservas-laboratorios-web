@@ -75,8 +75,30 @@ async function crearUsuario({ correo, password, rol, nombres, apellidos }) {
   });
 }
 
-async function listarUsuarios() {
-  return await usuarioRepository.findAll();
+// Valida los filtros de búsqueda y los pasa al repository ya limpios
+async function listarUsuarios({ busqueda, rol, estado } = {}) {
+  const filtros = {};
+
+  const texto = String(busqueda ?? "").trim();
+  if (texto) {
+    filtros.busqueda = texto;
+  }
+
+  if (rol !== undefined && rol !== "") {
+    if (!ROLES_VALIDOS.includes(rol)) {
+      throw crearError("Rol inválido. Use A, D o E", 400);
+    }
+    filtros.rol = rol;
+  }
+
+  if (estado !== undefined && estado !== "") {
+    if (estado !== "0" && estado !== "1") {
+      throw crearError("Estado inválido. Use 1 (activo) o 0 (inactivo)", 400);
+    }
+    filtros.estado = Number(estado);
+  }
+
+  return await usuarioRepository.findAll(filtros);
 }
 
 async function obtenerUsuarioPorId(id) {
