@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { listarLaboratorios } from '../../services/laboratorioService';
 import { obtenerDisponibilidad } from '../../services/reservaService';
 import { TarjetaDia } from './TarjetaDia';
+import { PanelLateralLaboratorio } from './PanelLateralLaboratorio';
 import './CalendarioLaboratorio.css';
 
 const DIAS_SEMANA = [
@@ -15,8 +16,11 @@ const DIAS_SEMANA = [
 
 function normalizarLaboratorio(lab) {
     return {
-        id: lab.lab_id ?? lab.id,
-        nombre: lab.lab_nombre ?? lab.nombre ?? '',
+        lab_id: lab.lab_id ?? lab.id,
+        lab_nombre: lab.lab_nombre ?? lab.nombre ?? '',
+        lab_foto_url: lab.lab_foto_url ?? lab.fotoUrl ?? '',
+        lab_aforo: lab.lab_aforo ?? lab.aforo ?? 0,
+        lab_activo: lab.lab_activo ?? lab.activo ?? true,
     };
 }
 
@@ -113,7 +117,7 @@ export function CalendarioLaboratorio({
                 const lista = Array.isArray(data) ? data.map(normalizarLaboratorio) : [];
                 setLaboratorios(lista);
                 if (lista.length > 0) {
-                    setLabSeleccionado((actual) => actual || lista[0].id);
+                    setLabSeleccionado((actual) => actual || lista[0].lab_id);
                 }
             })
             .catch((err) => {
