@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { listarLaboratorios } from '../../services/laboratorioService';
-import { obtenerDisponibilidad, solicitarLaboratorio } from '../../services/reservaService';
+import { obtenerDisponibilidad, solicitarLaboratorio,} from '../../services/reservaService';
+import './ReservaLaboratorio.css';
 
 function fechaLocalHoy() {
     const hoy = new Date();
@@ -9,7 +10,7 @@ function fechaLocalHoy() {
     return `${hoy.getFullYear()}-${mes}-${dia}`;
 }
 
-export function FormularioReservas({ laboratorioInicialId = '', onReservaCreada }) {
+export function FormularioReservas({ laboratorioInicialId = '' }) {
     const fechaMinimaHoy = fechaLocalHoy();
 
     const [laboratorios, setLaboratorios] = useState([]);
@@ -65,9 +66,6 @@ export function FormularioReservas({ laboratorioInicialId = '', onReservaCreada 
             setAsignatura('');
             setMotivo('');
             setFecha('');
-            if (onReservaCreada) {
-                onReservaCreada();
-            }
         } catch (err) {
             setError(err.message);
         } finally {

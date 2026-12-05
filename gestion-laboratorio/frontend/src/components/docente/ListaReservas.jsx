@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ESTADOS_RESERVA, cancelarReserva, listarReservas } from '../../services/reservaService';
+import { ESTADOS_RESERVA, cancelarReserva, listarReservas,} from '../../services/reservaService';
+import './ReservaLaboratorio.css';
 
 const CLASES_ESTADO = {
     A: 'badge-estado estado-aprobada',
@@ -9,13 +10,12 @@ const CLASES_ESTADO = {
     P: 'badge-estado estado-pendiente',
 };
 
-export function ListaReservas({ refreshTrigger = 0 }) {
+export function ListaReservas() {
     const [solicitudes, setSolicitudes] = useState([]);
     const [error, setError] = useState('');
-    const [mensajeEstado, setMensajeEstado] = useState('');
+    const [exito, setExito] = useState('');
 
     const cargarSolicitudes = useCallback(() => {
-        setError('');
         listarReservas()
             .then(setSolicitudes)
             .catch((err) => setError(err.message));
@@ -23,14 +23,14 @@ export function ListaReservas({ refreshTrigger = 0 }) {
 
     useEffect(() => {
         cargarSolicitudes();
-    }, [cargarSolicitudes, refreshTrigger]);
+    }, [cargarSolicitudes]);
 
     async function handleCancelar(resId) {
         setError('');
-        setMensajeEstado('');
+        setExito('');
         try {
             await cancelarReserva(resId);
-            setMensajeEstado('Solicitud cancelada.');
+            setExito('Solicitud cancelada.');
             cargarSolicitudes();
         } catch (err) {
             setError(err.message);
@@ -46,9 +46,9 @@ export function ListaReservas({ refreshTrigger = 0 }) {
                     {error}
                 </p>
             )}
-            {mensajeEstado && (
+            {exito && (
                 <p className="mensaje-reserva mensaje-reserva-exito" role="status">
-                    {mensajeEstado}
+                    {exito}
                 </p>
             )}
 
