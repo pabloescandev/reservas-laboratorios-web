@@ -1,10 +1,17 @@
-import { Link } from 'react-router';
+import { useNavigate } from 'react-router';
+
 import './Equipo.css';
 
 const ETIQUETAS_ESTADO = {
     O: 'Operativo',
     D: 'Dañado',
     R: 'En reparación',
+};
+
+const RUTAS_POR_ROL = {
+  A: '/admin/incidencias',
+  D: '/incidencias',
+  E: '/incidencias',
 };
 
 function obtenerClaseEstado(estado) {
@@ -14,10 +21,10 @@ function obtenerClaseEstado(estado) {
     return 'equipo-badge';
 }
 
-function obtenerRutaIncidencias() {
+function obtenerRutaPorRol() {
     try {
-        const usuario = JSON.parse(localStorage.getItem('usuario'));
-        return usuario?.usu_rol === 'A' ? '/admin/incidencias' : '/incidencias';
+        const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
+        return RUTAS_POR_ROL[usuario?.usu_rol] ?? '/incidencias';
     } catch {
         return '/incidencias';
     }
@@ -31,37 +38,44 @@ export function Equipo({
     compacto = true,
     to,
 }) {
+    const navigate = useNavigate();
+
     if (!equipo) {
         return null;
     }
 
+    const equipoId = equipo.equ_id ?? equipo.id;
     const codigo = equipo.equ_codigo ?? equipo.codigo ?? '—';
     const tipo = equipo.equ_tipo ?? equipo.tipo ?? '—';
     const estado = equipo.equ_estado ?? equipo.estado ?? 'O';
     const etiquetaEstado = ETIQUETAS_ESTADO[estado] || estado;
-    const destino = to ?? obtenerRutaIncidencias();
+    const destino = to ?? obtenerRutaPorRol();
 
+    function handleClick() {
+        if(!destino || !equipoId) return;
+        navigate(destino)
+    }
+    
     return (
-        <Link to={destino} className="equipo-link">
-            <article
-                className={`equipo-item ${compacto ? 'equipo-item-compacto' : 'equipo-item-completo'}`}
-                data-equ-id={equipo.equ_id ?? equipo.id}
-            >
-                <div className="equipo-datos-principales">
-                    {mostrarCodigo && (
-                        <span className="equipo-codigo">{codigo}</span>
-                    )}
-                    {mostrarTipo && (
-                        <span className="equipo-tipo">{tipo}</span>
-                    )}
-                </div>
-
-                {mostrarEstado && (
-                    <span className={obtenerClaseEstado(estado)}>
-                        {etiquetaEstado}
-                    </span>
+        <article
+            className={`equipo-item ${compacto ? 'equipo-item-compacto' : 'equipo-item-completo'}`}
+            onClick={handleClick}
+            data-equ-id={equipo.equ_id ?? equipo.id}
+        >
+            <div className="equipo-datos-principales">
+                {mostrarCodigo && (
+                    <span className="equipo-codigo">{codigo}</span>
                 )}
-            </article>
-        </Link>
+                {mostrarTipo && (
+                    <span className="equipo-tipo">{tipo}</span>
+                )}
+            </div>
+
+            {mostrarEstado && (
+                <span className={obtenerClaseEstado(estado)}>
+                    {etiquetaEstado}
+                </span>
+            )}
+        </article>
     );
 }
