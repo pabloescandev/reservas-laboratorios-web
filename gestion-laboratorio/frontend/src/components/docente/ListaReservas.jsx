@@ -14,11 +14,19 @@ const CLASES_ESTADO = {
     P: 'badge-estado estado-pendiente',
 };
 
+function normalizar(texto) {
+    return String(texto ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+}
+
 export function ListaReservas() {
     const [solicitudes, setSolicitudes] = useState([]);
     const [error, setError] = useState('');
     const [exito, setExito] = useState('');
-
+    const [busqueda, setBusqueda] = useState('');
     const cargarSolicitudes = useCallback(() => {
         listarReservas()
             .then(setSolicitudes)
@@ -41,14 +49,32 @@ export function ListaReservas() {
         }
     }
 
+    const solicitudesVisibles = solicitudes.filter((s) =>
+        normalizar(s.lab_nombre).includes(normalizar(busqueda))
+    );
+
     return (
         <section className="tarjeta-historial">
             <div className="encabezado-historial">
                 <h2 className="titulo-tarjeta">Mis solicitudes de laboratorio</h2>
+
+                <label htmlFor="buscar-laboratorio" className="solo-lectores">
+                    Buscar por nombre de laboratorio
+                </label>
+                <input
+                    id="buscar-laboratorio"
+                    type="search"
+                    className="buscador-reservas"
+                    placeholder="Buscar laboratorio..."
+                    value={busqueda}
+                    onChange={(e) => setBusqueda(e.target.value)}
+                />
+                
                 <button type="button" className="boton-nueva-reserva">
                     Nueva reserva
                 </button>
             </div>
+
 
             {error && (
                 <p className="mensaje-reserva mensaje-reserva-error" role="alert">
@@ -63,6 +89,10 @@ export function ListaReservas() {
 
             {solicitudes.length === 0 ? (
                 <p className="ayuda-reserva">Todavía no tienes solicitudes.</p>
+            ) : solicitudesVisibles.length === 0 ? (
+                <p className="ayuda-reserva">
+                    No se encontraron solicitudes para "{busqueda}".
+                </p>
             ) : (
                 <table className="tabla-solicitudes">
                     <thead>
@@ -79,7 +109,7 @@ export function ListaReservas() {
                         </tr>
                     </thead>
                     <tbody>
-                        {solicitudes.map((reserva) => (
+                        {solicitudesVisibles.map((reserva) => (
                             <tr key={reserva.res_id}>
                                 <td>{reserva.res_id}</td>
                                 <td>{reserva.lab_nombre}</td>
