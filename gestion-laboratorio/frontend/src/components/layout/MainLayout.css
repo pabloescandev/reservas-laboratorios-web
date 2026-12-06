@@ -20,6 +20,8 @@
   box-sizing: border-box;
 }
 
+
+
 .titulo-sistema {
   margin: 0;
   font-size: 18px;
@@ -59,8 +61,12 @@
 }
 
 .opcion-laboratorios {
+  margin-right: auto;
+  margin-left: -450px;
   font-weight: 600;
+  color: #0f172a;
 }
+
 
 .zona-derecha {
   flex: 1;
@@ -314,4 +320,62 @@ a.opcion-menu svg { flex: none; }
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+}
+
+.notificaciones-barra {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.boton-notificaciones {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.boton-notificaciones:hover {
+  background-color: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #0369a1;
+}
+
+.badge-notificaciones {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: #dc2626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.panel-notificaciones {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 300px;
+  max-width: 90vw;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+  padding: 12px;
+  z-index: 50;
 }

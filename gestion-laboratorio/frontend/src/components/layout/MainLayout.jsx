@@ -3,10 +3,8 @@ import { NavLink, useNavigate } from 'react-router';
 import { useState } from 'react';
 import {
     Users, FlaskConical, Monitor, Clock, CalendarCheck, CalendarDays,
-    AlertTriangle, BarChart3, Building2, PanelLeftClose, PanelLeftOpen, UserPen,
+    AlertTriangle, BarChart3, Building2, PanelLeftClose, PanelLeftOpen, UserPen, Bell,
 } from 'lucide-react';
-import { Notificaciones } from './Notificaciones';
-import { EditarPerfil } from './EditarPerfil';
 
 const OPCIONES_POR_ROL = {
     Administrador: [
@@ -34,7 +32,7 @@ const OPCIONES_POR_ROL = {
 export function MainLayout({ rol, nombreUsuario, children }) {
     const opciones = OPCIONES_POR_ROL[rol] || [];
     const navigate = useNavigate();
-
+    const [abiertoNotificaciones, setAbiertoNotificaciones] = useState(false);
 
     const [colapsada, setColapsada] = useState(() => {
         try {
@@ -100,14 +98,6 @@ export function MainLayout({ rol, nombreUsuario, children }) {
                 </div>
 
                 <nav id="menu-principal" className="menu-navegacion" aria-label="Menú principal">
-                    <NavLink
-                        to="/inicio"
-                        className="opcion-menu opcion-laboratorios"
-                        title={colapsada ? 'Laboratorios' : undefined}
-                    >
-                        <Building2 size={20} aria-hidden="true" />
-                        <span className="texto-opcion">Laboratorios</span>
-                    </NavLink>
 
                     {opciones.map(({ texto, ruta, Icono }) => (
                         <NavLink
@@ -127,15 +117,29 @@ export function MainLayout({ rol, nombreUsuario, children }) {
             <div className="zona-derecha">
                 <header className="barra-superior">
                     <p className="titulo-sistema">Gestión de laboratorios</p>
-                    
+                    <NavLink
+                        to="/inicio"
+                        className="opcion-menu opcion-laboratorios"
+                        title={colapsada ? 'Laboratorios' : undefined}
+                    >
+                        <Building2 size={20} aria-hidden="true" />
+                        <span className="texto-opcion">Laboratorios</span>
+                    </NavLink>
+
                     <span>
                         <span className="solo-lectores">Rol: </span>
                         {rol}
                     </span>
 
-                    {/* Boton de notificaciones */}
-                    <div className="perfil-usuario">
+                    {/* Botón de notificaciones separado del perfil */}
+                    {/* Notificaciones separadas del perfil */}
+                    <div className="notificaciones-barra">
                         <Notificaciones />
+                    </div>
+
+                    {/* Perfil de usuario */}
+                    <div className="perfil-usuario">
+                        <span className="avatar-usuario" aria-hidden="true" />
                         <span>
                             <span className="solo-lectores">Usuario: </span>
                             {nombreMostrado}
@@ -154,7 +158,6 @@ export function MainLayout({ rol, nombreUsuario, children }) {
                     <button type="button" className="boton-salir" onClick={cerrarSesion}>
                         Cerrar sesión
                     </button>
-
                 </header>
                 <EditarPerfil
                     abierto={perfilAbierto}
