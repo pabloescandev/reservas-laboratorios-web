@@ -81,14 +81,6 @@ export function MainLayout({ rol, nombreUsuario, children }) {
                 </div>
 
                 <nav id="menu-principal" className="menu-navegacion" aria-label="Menú principal">
-                    <NavLink
-                        to="/inicio"
-                        className="opcion-menu opcion-laboratorios"
-                        title={colapsada ? 'Laboratorios' : undefined}
-                    >
-                        <Building2 size={20} aria-hidden="true" />
-                        <span className="texto-opcion">Laboratorios</span>
-                    </NavLink>
 
                     {opciones.map(({ texto, ruta, Icono }) => (
                         <NavLink
@@ -108,6 +100,14 @@ export function MainLayout({ rol, nombreUsuario, children }) {
             <div className="zona-derecha">
                 <header className="barra-superior">
                     <p className="titulo-sistema">Gestión de laboratorios</p>
+                    <NavLink
+                        to="/inicio"
+                        className="opcion-menu opcion-laboratorios"
+                        title={colapsada ? 'Laboratorios' : undefined}
+                    >
+                        <Building2 size={20} aria-hidden="true" />
+                        <span className="texto-opcion">Laboratorios</span>
+                    </NavLink>
 
                     <span>
                         <span className="solo-lectores">Rol: </span>
