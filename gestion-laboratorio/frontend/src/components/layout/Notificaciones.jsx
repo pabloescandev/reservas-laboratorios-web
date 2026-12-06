@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Bell } from 'lucide-react';
 import './Notificaciones.css';
 
 const API = 'http://localhost:3001/api';
@@ -84,12 +85,13 @@ export function Notificaciones() {
             <button
                 ref={boton}
                 type="button"
-                className="avatar-usuario boton-notificaciones"
+                className="boton-notificaciones"
                 aria-label={etiqueta}
                 aria-expanded={abierto}
                 aria-controls="panel-notificaciones"
                 onClick={() => setAbierto(!abierto)}
             >
+                <Bell size={18} aria-hidden="true" />
                 {sinLeer > 0 && (
                     <span className="contador-notificaciones" aria-hidden="true">
                         {sinLeer}

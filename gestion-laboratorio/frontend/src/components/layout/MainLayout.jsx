@@ -115,23 +115,9 @@ export function MainLayout({ rol, nombreUsuario, children }) {
                     </span>
 
                     {/* Botón de notificaciones separado del perfil */}
+                    {/* Notificaciones separadas del perfil */}
                     <div className="notificaciones-barra">
-                        <button
-                            type="button"
-                            className="boton-notificaciones"
-                            onClick={() => setAbiertoNotificaciones((prev) => !prev)}
-                            aria-expanded={abiertoNotificaciones}
-                            aria-label="Notificaciones"
-                        >
-                            <Bell size={18} aria-hidden="true" />
-                            <span className="badge-notificaciones">1</span>
-                        </button>
-
-                        {abiertoNotificaciones && (
-                            <div className="panel-notificaciones" role="region" aria-label="Centro de notificaciones">
-                                <Notificaciones />
-                            </div>
-                        )}
+                        <Notificaciones />
                     </div>
 
                     {/* Perfil de usuario */}
