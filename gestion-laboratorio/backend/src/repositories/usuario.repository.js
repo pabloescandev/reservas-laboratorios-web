@@ -19,6 +19,16 @@ async function findById(id) {
     return await get(sql, [id]);
 }
 
+// Igual que findById pero con el hash de la contraseña (solo para comprobar la actual en el perfil)
+async function findConHashById(id) {
+    const sql = `
+        SELECT usu_id, usu_contrasenia_hash
+        FROM LAB_USUARIO
+        WHERE usu_id = ?
+    `;
+    return await get(sql, [id]);
+}
+
 // Lista los usuarios; cada filtro es opcional y solo se agrega al WHERE si viene
 async function findAll({ busqueda, rol, estado } = {}) {
     const condiciones = [];
@@ -78,10 +88,23 @@ async function update(id, { correo, contraseniaHash, rol, nombres, apellidos, es
 }
 
 
+// Perfil propio: solo nombres, apellidos y (si viene) la contraseña; nunca rol, estado ni correo
+async function updatePerfil(id, { nombres, apellidos, contraseniaHash }) {
+    const sql = `
+        UPDATE LAB_USUARIO
+        SET usu_nombres = ?, usu_apellidos = ?,
+            usu_contrasenia_hash = COALESCE(?, usu_contrasenia_hash)
+        WHERE usu_id = ?
+    `;
+    return await run(sql, [nombres, apellidos, contraseniaHash, id]);
+}
+
 module.exports = {
   findByCorreo,
   findById,
+  findConHashById,
   findAll,
   create,
   update,
+  updatePerfil,
 };

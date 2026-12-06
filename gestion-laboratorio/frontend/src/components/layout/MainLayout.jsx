@@ -3,9 +3,10 @@ import { NavLink, useNavigate } from 'react-router';
 import { useState } from 'react';
 import {
     Users, FlaskConical, Monitor, Clock, CalendarCheck, CalendarDays,
-    AlertTriangle, BarChart3, Building2, PanelLeftClose, PanelLeftOpen,
+    AlertTriangle, BarChart3, Building2, PanelLeftClose, PanelLeftOpen, UserPen,
 } from 'lucide-react';
 import { Notificaciones } from './Notificaciones';
+import { EditarPerfil } from './EditarPerfil';
 
 const OPCIONES_POR_ROL = {
     Administrador: [
@@ -49,6 +50,24 @@ export function MainLayout({ rol, nombreUsuario, children }) {
         try {
             localStorage.setItem('menuColapsado', nuevo ? '1' : '0');
         } catch { /* sin almacenamiento: solo no se recuerda */ }
+    }
+
+    // Ventana "Mi perfil" (#25) y nombre que se muestra en la barra (cambia al guardar el perfil)
+    const [perfilAbierto, setPerfilAbierto] = useState(false);
+    const [nombreMostrado, setNombreMostrado] = useState(nombreUsuario);
+
+    // Al guardar el perfil: actualiza el nombre de la barra y la sesión guardada en localStorage,
+    // para que las demás páginas también muestren el nombre nuevo
+    function handlePerfilGuardado(usuario) {
+        setNombreMostrado(`${usuario.usu_nombres} ${usuario.usu_apellidos}`);
+        try {
+            const sesion = JSON.parse(localStorage.getItem('usuario')) || {};
+            localStorage.setItem('usuario', JSON.stringify({
+                ...sesion,
+                usu_nombres: usuario.usu_nombres,
+                usu_apellidos: usuario.usu_apellidos,
+            }));
+        } catch { /* sin almacenamiento: el nombre se actualiza solo en esta página */ }
     }
 
     function cerrarSesion() {
@@ -119,8 +138,17 @@ export function MainLayout({ rol, nombreUsuario, children }) {
                         <Notificaciones />
                         <span>
                             <span className="solo-lectores">Usuario: </span>
-                            {nombreUsuario}
+                            {nombreMostrado}
                         </span>
+                        <button
+                            type="button"
+                            className="boton-perfil"
+                            onClick={() => setPerfilAbierto(true)}
+                            aria-haspopup="dialog"
+                        >
+                            <UserPen size={16} aria-hidden="true" />
+                            <span>Mi perfil</span>
+                        </button>
                     </div>
 
                     <button type="button" className="boton-salir" onClick={cerrarSesion}>
@@ -128,6 +156,12 @@ export function MainLayout({ rol, nombreUsuario, children }) {
                     </button>
 
                 </header>
+                <EditarPerfil
+                    abierto={perfilAbierto}
+                    onCerrar={() => setPerfilAbierto(false)}
+                    onGuardado={handlePerfilGuardado}
+                />
+
                 {/* Espacio para el contenido principal */}
                 <main id="contenido" className="area-contenido" tabIndex={-1}>
                     {children}
