@@ -29,7 +29,11 @@ gestion-laboratorio/
 │   ├── package-lock.json
 │   ├── package.json
 │   └── vite.config.js
+<<<<<<< HEAD
 │   ├──.gitifnore
+=======
+│   ├──.gitignore
+>>>>>>> 20f01983e7fdaaeafc9818d691d65f2df1522410
 └── README.md
 ```
 
@@ -125,4 +129,8 @@ Los siguientes usuarios se cargan automáticamente al ejecutar `npm run db:seed`
 | Administrador | `A` | Carlos Andrés Vega Molina | `admin@ups.edu.ec` | `Admin123` |
 | Docente | `D` | María Fernanda Ortiz Salazar | `docente@ups.edu.ec` | `Docente123` |
 | Estudiante | `E` | Luis Alberto Pérez Torres | `estudiante1@est.ups.edu.ec` | `Estudiante123` |
+<<<<<<< HEAD
 | Estudiante | `E` | Ana Lucía Guzmán Vera | `estudiante2@est.ups.edu.ec` | `Estudiante123` |
+=======
+| Estudiante | `E` | Ana Lucía Guzmán Vera | `estudiante2@est.ups.edu.ec` | `Estudiante123` |
+>>>>>>> 20f01983e7fdaaeafc9818d691d65f2df1522410

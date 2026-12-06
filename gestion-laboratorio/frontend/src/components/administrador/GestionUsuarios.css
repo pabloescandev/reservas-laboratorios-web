@@ -30,9 +30,8 @@
   border-bottom: 1px solid #f1f5f9;
 }
 
-/* En celular, las filas dobles y el buscador se apilan verticalmente */
-.fila-doble,
-.fila-busqueda {
+/* En celular, las filas dobles se apilan verticalmente */
+.fila-doble {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -106,20 +105,21 @@
   transform: scale(0.99);
 }
 
-/* Botón secundario (Buscar usuario) */
-.fila-busqueda .boton-accion {
-  background-color: #ecfeff;
-  border: 1px solid #06b6d4;
-  color: #0e7490;
+.boton-crear:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
-.fila-busqueda .boton-accion:hover {
-  background-color: #cffafe;
-}
-
-/* Tabla con scroll horizontal suave en celular */
-.tarjeta-tabla {
+/* Solo la tabla se desplaza en horizontal en celular, no la cabecera */
+.envoltura-tabla-usuarios {
   overflow-x: auto;
+  /* Para que el texto oculto "Acciones" (posición absoluta) también quede dentro del scroll */
+  position: relative;
+}
+
+/* Sin esto la tabla (min-width 560px) estira la tarjeta y la página se desborda en celular */
+.tarjeta-tabla {
+  min-width: 0;
 }
 
 .tabla-usuarios {
@@ -154,6 +154,163 @@
   background-color: #f8fafc;
 }
 
+.ayuda-campo {
+    font-size: 13px;
+    color: #475569;
+    margin: 0;
+}
+
+.caja-texto:focus-visible,
+.lista-opciones:focus-visible,
+.boton-crear:focus-visible,
+.boton-accion:focus-visible {
+    outline: 3px solid #0e7490;
+    outline-offset: 2px;
+}
+
+/* ===== CABECERA DE LA TABLA (#36): título, espacio de filtros y botón ===== */
+.cabecera-usuarios {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.titulo-cabecera-usuarios {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+/* Vacío por ahora: aquí van los selects de búsqueda del #37 */
+.filtros-usuarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filtros-usuarios:empty {
+  display: none;
+}
+
+.boton-nuevo-usuario {
+  margin-top: 0;
+  margin-left: auto;
+}
+
+/* Botón Editar de cada fila */
+.boton-editar-fila {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid #06b6d4;
+  border-radius: 8px;
+  background-color: #ecfeff;
+  color: #0e7490;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.boton-editar-fila:hover {
+  background-color: #cffafe;
+}
+
+.boton-editar-fila[aria-pressed="true"] {
+  background-color: #0e7490;
+  border-color: #0e7490;
+  color: #ffffff;
+}
+
+/* Fila del usuario que se está editando */
+.tabla-usuarios tbody tr.fila-seleccionada,
+.tabla-usuarios tbody tr.fila-seleccionada:hover {
+  background-color: #ecfeff;
+  box-shadow: inset 3px 0 0 #0e7490;
+}
+
+.mensaje-error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: #fee2e2;
+  color: #991b1b;
+  font-size: 14px;
+}
+
+/* ===== PANEL LATERAL DEL FORMULARIO (#36) ===== */
+/* En celular y tablet aparece arriba de la tabla, a todo el ancho */
+.panel-lateral-usuarios {
+  order: -1;
+  animation: aparecer-panel-usuarios 0.2s ease-out;
+}
+
+/* hidden debe ganarle a cualquier display que se le ponga al panel */
+.panel-lateral-usuarios[hidden] {
+  display: none;
+}
+
+/* En el panel angosto, Rol y Estado se reparten el ancho en lugar de medir 160px cada uno */
+.panel-lateral-usuarios .campo-rol {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+}
+
+.encabezado-panel-usuarios {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.encabezado-panel-usuarios .titulo-formulario {
+  border-bottom: none;
+}
+
+.boton-cerrar-panel-usuarios {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #475569;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.boton-cerrar-panel-usuarios:hover {
+  background-color: #f1f5f9;
+}
+
+.boton-editar-fila:focus-visible,
+.boton-cerrar-panel-usuarios:focus-visible {
+  outline: 3px solid #0e7490;
+  outline-offset: 2px;
+}
+
+@keyframes aparecer-panel-usuarios {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Quien prefiere menos movimiento no ve la animación */
+@media (prefers-reduced-motion: reduce) {
+  .panel-lateral-usuarios {
+    animation: none !important;
+  }
+}
+
 /* ===== TABLET (>= 640px) ===== */
 @media (min-width: 640px) {
   .tarjeta-formulario,
@@ -174,34 +331,72 @@
     flex-shrink: 0;
   }
 
-  .fila-busqueda {
+  /* Cabecera: título y botón en la misma fila; los filtros (#37) bajan a una fila propia */
+  .cabecera-usuarios {
     flex-direction: row;
-    align-items: flex-end;
+    flex-wrap: wrap;
+    align-items: center;
   }
 
-  .fila-busqueda .boton-accion {
-    width: auto;
-    height: 42px;
-    margin-top: 0;
-    white-space: nowrap;
+  .titulo-cabecera-usuarios {
+    flex: 1;
   }
 
-  .boton-derecha {
+  .boton-nuevo-usuario {
+    order: 1;
+  }
+
+  .filtros-usuarios {
+    order: 2;
+    flex: 1 1 100%;
+  }
+
+  .boton-nuevo-usuario {
     width: auto;
-    align-self: flex-end;
   }
 }
 
-/* ===== COMPUTADORA DE ESCRITORIO (>= 1100px) ===== */
-@media (min-width: 1100px) {
-  /* Pone los dos formularios lado a lado y la tabla abajo ocupando todo el ancho */
-  .contenedor-gestion {
-    grid-template-columns: 1fr 1fr;
+/* ===== COMPUTADORA DE ESCRITORIO (>= 1360px) ===== */
+/* Desde aquí hay espacio para tabla y panel lado a lado (la barra lateral ya ocupa 250px) */
+@media (min-width: 1360px) {
+  /* Con el panel abierto: tabla en el centro y panel a la derecha */
+  .contenedor-gestion.con-panel-abierto {
+    grid-template-columns: minmax(0, 1fr) 320px;
     gap: 24px;
+    align-items: start;
   }
 
-  .tarjeta-tabla {
-    grid-column: 1 / -1;
-    order: 3;
+  .panel-lateral-usuarios {
+    order: 0;
+    position: sticky;
+    top: 16px;
+    animation-name: deslizar-panel-usuarios;
+  }
+
+  .panel-lateral-usuarios .tarjeta-formulario {
+    padding: 20px;
+  }
+
+  /* Con el panel abierto falta espacio: se oculta la fecha y se reduce el relleno
+     para que se vean ID y correo sin desplazar la tabla */
+  .con-panel-abierto .col-fecha {
+    display: none;
+  }
+
+  .con-panel-abierto .tabla-usuarios th,
+  .con-panel-abierto .tabla-usuarios td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
+@keyframes deslizar-panel-usuarios {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

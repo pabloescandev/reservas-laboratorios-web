@@ -1,27 +1,34 @@
-import { ESTADOS_INCIDENCIA } from '../shared/EstadosIncidencia';
+import { ESTADOS_INCIDENCIA } from '../shared/estadosIncidencia';
 
 const CLASES_ESTADO = { A: 'est-pendiente', P: 'est-proceso', R: 'est-atendida' };
+const PRIORIDADES = { 1: 'Baja', 2: 'Media', 3: 'Alta' };
 
 export function IncidenciaItem({ incidencia, onCambiarEstado }) {
+    const idTitulo = `incidencia-${incidencia.inc_id}`;
+
     function obtenerBadgePrioridad(nivel) {
-        if (nivel === 3) return <span className="badge-admin-inc prio-alta">Prioridad Alta (3)</span>;
-        if (nivel === 2) return <span className="badge-admin-inc prio-media">Prioridad Media (2)</span>;
-        return <span className="badge-admin-inc prio-baja">Prioridad Baja (1)</span>;
+        const clase = nivel === 3 ? 'prio-alta' : nivel === 2 ? 'prio-media' : 'prio-baja';
+        return (
+            <span className={`badge-admin-inc ${clase}`}>
+                Prioridad {PRIORIDADES[nivel] ?? 'Baja'} ({nivel})
+            </span>
+        );
     }
 
     return (
-        <article className="tarjeta-item-incidencia">
+        <article className="tarjeta-item-incidencia" aria-labelledby={idTitulo}>
             <div className="info-incidencia-admin">
                 <div className="cabecera-item-inc">
-                    <div className="titulo-equipo-inc">
+                    <h3 id={idTitulo} className="titulo-equipo-inc">
                         <span>#{incidencia.inc_id}</span>
                         <span className="codigo-badge-inc">{incidencia.equ_codigo}</span>
                         <span>— {incidencia.lab_nombre}</span>
-                    </div>
+                    </h3>
 
                     <div className="grupo-badges-inc">
                         {obtenerBadgePrioridad(incidencia.inc_prioridad)}
                         <span className={`badge-admin-inc ${CLASES_ESTADO[incidencia.inc_estado]}`}>
+                            <span className="solo-lectores">Estado: </span>
                             {ESTADOS_INCIDENCIA[incidencia.inc_estado]}
                         </span>
                     </div>
@@ -40,15 +47,23 @@ export function IncidenciaItem({ incidencia, onCambiarEstado }) {
 
             <div className="accion-incidencia-admin">
                 {incidencia.inc_estado === 'A' && (
-                    <button type="button" className="boton-marcar-atendida"
-                        onClick={() => onCambiarEstado(incidencia.inc_id, 'P')}>
+                    <button
+                        type="button"
+                        className="boton-marcar-atendida"
+                        onClick={() => onCambiarEstado(incidencia.inc_id, 'P')}
+                    >
                         Pasar a en proceso
+                        <span className="solo-lectores"> la incidencia {incidencia.inc_id}</span>
                     </button>
                 )}
                 {incidencia.inc_estado !== 'R' ? (
-                    <button type="button" className="boton-marcar-atendida"
-                        onClick={() => onCambiarEstado(incidencia.inc_id, 'R')}>
+                    <button
+                        type="button"
+                        className="boton-marcar-atendida"
+                        onClick={() => onCambiarEstado(incidencia.inc_id, 'R')}
+                    >
                         Marcar como resuelta
+                        <span className="solo-lectores"> la incidencia {incidencia.inc_id}</span>
                     </button>
                 ) : (
                     <span className="texto-resuelta">Incidencia resuelta</span>
