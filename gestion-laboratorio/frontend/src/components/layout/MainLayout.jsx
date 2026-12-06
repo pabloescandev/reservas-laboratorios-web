@@ -3,8 +3,10 @@ import { NavLink, useNavigate } from 'react-router';
 import { useState } from 'react';
 import {
     Users, FlaskConical, Monitor, Clock, CalendarCheck, CalendarDays,
-    AlertTriangle, BarChart3, Building2, PanelLeftClose, PanelLeftOpen, UserPen, Bell,
+    AlertTriangle, BarChart3, Building2, PanelLeftClose, PanelLeftOpen, UserPen,
 } from 'lucide-react';
+import { Notificaciones } from './Notificaciones';
+import { EditarPerfil } from './EditarPerfil';
 
 const OPCIONES_POR_ROL = {
     Administrador: [
@@ -32,7 +34,6 @@ const OPCIONES_POR_ROL = {
 export function MainLayout({ rol, nombreUsuario, children }) {
     const opciones = OPCIONES_POR_ROL[rol] || [];
     const navigate = useNavigate();
-    const [abiertoNotificaciones, setAbiertoNotificaciones] = useState(false);
 
     const [colapsada, setColapsada] = useState(() => {
         try {
@@ -82,7 +83,6 @@ export function MainLayout({ rol, nombreUsuario, children }) {
             {/* Barra lateral */}
             <div className={`barra-lateral ${colapsada ? 'colapsada' : ''}`}>
                 <div className="cabecera-lateral">
-
                     <button
                         type="button"
                         className="boton-menu"
@@ -98,7 +98,6 @@ export function MainLayout({ rol, nombreUsuario, children }) {
                 </div>
 
                 <nav id="menu-principal" className="menu-navegacion" aria-label="Menú principal">
-
                     {opciones.map(({ texto, ruta, Icono }) => (
                         <NavLink
                             key={ruta}
@@ -131,10 +130,9 @@ export function MainLayout({ rol, nombreUsuario, children }) {
                         {rol}
                     </span>
 
-                    {/* Botón de notificaciones separado del perfil */}
                     {/* Notificaciones separadas del perfil */}
                     <div className="notificaciones-barra">
-                        <Notificaciones />
+                        <Notificaciones rol={rol} />
                     </div>
 
                     {/* Perfil de usuario */}
@@ -159,6 +157,7 @@ export function MainLayout({ rol, nombreUsuario, children }) {
                         Cerrar sesión
                     </button>
                 </header>
+
                 <EditarPerfil
                     abierto={perfilAbierto}
                     onCerrar={() => setPerfilAbierto(false)}
