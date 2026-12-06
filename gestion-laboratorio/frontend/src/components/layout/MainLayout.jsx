@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router';
 import { useState } from 'react';
 import {
     Users, FlaskConical, Monitor, Clock, CalendarCheck, CalendarDays,
-    AlertTriangle, BarChart3, Building2, PanelLeftClose, PanelLeftOpen,
+    AlertTriangle, BarChart3, Building2, PanelLeftClose, PanelLeftOpen, Bell,
 } from 'lucide-react';
 import { Notificaciones } from './Notificaciones';
 
@@ -33,7 +33,7 @@ const OPCIONES_POR_ROL = {
 export function MainLayout({ rol, nombreUsuario, children }) {
     const opciones = OPCIONES_POR_ROL[rol] || [];
     const navigate = useNavigate();
-
+    const [abiertoNotificaciones, setAbiertoNotificaciones] = useState(false);
 
     const [colapsada, setColapsada] = useState(() => {
         try {
@@ -108,15 +108,35 @@ export function MainLayout({ rol, nombreUsuario, children }) {
             <div className="zona-derecha">
                 <header className="barra-superior">
                     <p className="titulo-sistema">Gestión de laboratorios</p>
-                    
+
                     <span>
                         <span className="solo-lectores">Rol: </span>
                         {rol}
                     </span>
 
-                    {/* Boton de notificaciones */}
+                    {/* Botón de notificaciones separado del perfil */}
+                    <div className="notificaciones-barra">
+                        <button
+                            type="button"
+                            className="boton-notificaciones"
+                            onClick={() => setAbiertoNotificaciones((prev) => !prev)}
+                            aria-expanded={abiertoNotificaciones}
+                            aria-label="Notificaciones"
+                        >
+                            <Bell size={18} aria-hidden="true" />
+                            <span className="badge-notificaciones">1</span>
+                        </button>
+
+                        {abiertoNotificaciones && (
+                            <div className="panel-notificaciones" role="region" aria-label="Centro de notificaciones">
+                                <Notificaciones />
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Perfil de usuario */}
                     <div className="perfil-usuario">
-                        <Notificaciones />
+                        <span className="avatar-usuario" aria-hidden="true" />
                         <span>
                             <span className="solo-lectores">Usuario: </span>
                             {nombreUsuario}
@@ -126,7 +146,6 @@ export function MainLayout({ rol, nombreUsuario, children }) {
                     <button type="button" className="boton-salir" onClick={cerrarSesion}>
                         Cerrar sesión
                     </button>
-
                 </header>
                 {/* Espacio para el contenido principal */}
                 <main id="contenido" className="area-contenido" tabIndex={-1}>
