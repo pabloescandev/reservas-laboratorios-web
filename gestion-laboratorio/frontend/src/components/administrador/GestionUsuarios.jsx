@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './GestionUsuarios.css';
 
 const API = 'http://localhost:3001/api';
@@ -67,6 +67,12 @@ const soloLetras = {
 export function GestionUsuarios() {
     const [usuarios, setUsuarios] = useState([]);
     const [errorTabla, setErrorTabla] = useState('');
+    // Filtros de la cabecera (#37); '' significa sin filtro
+    const [busqueda, setBusqueda] = useState('');
+    // Texto de búsqueda que de verdad se envía, 300 ms después de la última tecla
+    const [busquedaAplicada, setBusquedaAplicada] = useState('');
+    const [filtroRol, setFiltroRol] = useState('');
+    const [filtroEstado, setFiltroEstado] = useState('');
     // Modo del panel lateral: null = cerrado, 'crear' = usuario nuevo, 'editar' = usuario seleccionado
     const [modo, setModo] = useState(null);
     // Datos del formulario del panel; en modo editar es null mientras se carga el usuario
@@ -80,9 +86,23 @@ export function GestionUsuarios() {
     const panelAbierto = modo !== null;
     const idSeleccionado = modo === 'editar' ? formulario?.id : null;
 
+    const filtrosActivos = [busqueda.trim(), filtroRol, filtroEstado].filter(Boolean).length;
+
+    // Parte de la URL con los filtros en uso, por ejemplo "?busqueda=ana&rol=E"
+    const consulta = useMemo(() => {
+        const parametros = new URLSearchParams();
+        if (busquedaAplicada.trim()) parametros.set('busqueda', busquedaAplicada.trim());
+        if (filtroRol) parametros.set('rol', filtroRol);
+        if (filtroEstado !== '') parametros.set('estado', filtroEstado);
+        const texto = parametros.toString();
+        return texto ? `?${texto}` : '';
+    }, [busquedaAplicada, filtroRol, filtroEstado]);
+
+    // Recarga la tabla con los filtros actuales (se usa después de crear o editar)
     async function cargarUsuarios() {
         try {
-            setUsuarios(await pedir('/usuarios'));
+            setUsuarios(await pedir(`/usuarios${consulta}`));
+            setErrorTabla('');
         } catch (err) {
             setErrorTabla(`No se cargaron los usuarios: ${err.message}`);
         }
@@ -90,8 +110,38 @@ export function GestionUsuarios() {
 
     useEffect(() => {
         document.title = 'Gestión de usuarios - Gestión de laboratorios';
-        cargarUsuarios();
     }, []);
+
+    // Espera 300 ms sin teclear antes de aplicar la búsqueda, para no pedir al backend en cada letra
+    useEffect(() => {
+        const temporizador = setTimeout(() => setBusquedaAplicada(busqueda), 300);
+        return () => clearTimeout(temporizador);
+    }, [busqueda]);
+
+    // Cada vez que cambian los filtros, pide la lista al backend
+    useEffect(() => {
+        // Si el filtro cambia antes de que llegue la respuesta, esa respuesta vieja se ignora
+        let vigente = true;
+        pedir(`/usuarios${consulta}`)
+            .then((datos) => {
+                if (!vigente) return;
+                setUsuarios(datos);
+                setErrorTabla('');
+            })
+            .catch((err) => {
+                if (vigente) setErrorTabla(`No se cargaron los usuarios: ${err.message}`);
+            });
+        return () => {
+            vigente = false;
+        };
+    }, [consulta]);
+
+    function limpiarFiltros() {
+        setBusqueda('');
+        setBusquedaAplicada('');
+        setFiltroRol('');
+        setFiltroEstado('');
+    }
 
     // Qué hay cargado en el panel: null (nada o cargando), 'nuevo' o el id del usuario
     const cargadoEnPanel = formulario ? (formulario.id ?? 'nuevo') : null;
@@ -199,8 +249,55 @@ export function GestionUsuarios() {
                         Gestión de usuarios
                     </h1>
 
-                    {/* Espacio reservado para los filtros de búsqueda (#37) */}
-                    <div className="filtros-usuarios"></div>
+                    {/* Filtros de búsqueda (#37): se aplican en el backend con GET /usuarios?... */}
+                    <div className="filtros-usuarios" role="search" aria-label="Filtrar usuarios">
+                        <label className="campo-filtro-usuarios campo-busqueda-usuarios">
+                            <span>Buscar</span>
+                            <input
+                                type="search"
+                                className="caja-texto"
+                                placeholder="Nombre, apellido o correo"
+                                value={busqueda}
+                                onChange={(e) => setBusqueda(e.target.value)}
+                            />
+                        </label>
+
+                        <label className="campo-filtro-usuarios">
+                            <span>Rol</span>
+                            <select
+                                className="lista-opciones"
+                                value={filtroRol}
+                                onChange={(e) => setFiltroRol(e.target.value)}
+                            >
+                                <option value="">Todos</option>
+                                {Object.entries(ROLES).map(([valor, texto]) => (
+                                    <option key={valor} value={valor}>{texto}</option>
+                                ))}
+                            </select>
+                        </label>
+
+                        <label className="campo-filtro-usuarios">
+                            <span>Estado</span>
+                            <select
+                                className="lista-opciones"
+                                value={filtroEstado}
+                                onChange={(e) => setFiltroEstado(e.target.value)}
+                            >
+                                <option value="">Todos</option>
+                                <option value="1">Activo</option>
+                                <option value="0">Inactivo</option>
+                            </select>
+                        </label>
+
+                        <button
+                            type="button"
+                            className="boton-limpiar-filtros-usuarios"
+                            onClick={limpiarFiltros}
+                            disabled={filtrosActivos === 0}
+                        >
+                            Limpiar
+                        </button>
+                    </div>
 
                     <button
                         type="button"
@@ -214,6 +311,12 @@ export function GestionUsuarios() {
                 </div>
 
                 <div role="alert">{errorTabla && <p className="mensaje-error">{errorTabla}</p>}</div>
+
+                {/* Anuncia al lector de pantalla cuántos usuarios quedan tras filtrar */}
+                <p className="conteo-usuarios" role="status">
+                    {usuarios.length === 1 ? '1 usuario' : `${usuarios.length} usuarios`}
+                    {filtrosActivos > 0 && ' con los filtros aplicados'}
+                </p>
 
                 <div className="envoltura-tabla-usuarios">
                     <table className="tabla-usuarios">
@@ -234,7 +337,13 @@ export function GestionUsuarios() {
                         </thead>
                         <tbody>
                             {usuarios.length === 0 && (
-                                <tr><td colSpan={8}>No hay usuarios para mostrar.</td></tr>
+                                <tr>
+                                    <td colSpan={8}>
+                                        {filtrosActivos > 0
+                                            ? 'Ningún usuario coincide con los filtros.'
+                                            : 'No hay usuarios para mostrar.'}
+                                    </td>
+                                </tr>
                             )}
                             {usuarios.map((u) => (
                                 <tr

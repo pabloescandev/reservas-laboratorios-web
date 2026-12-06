@@ -46,7 +46,9 @@ async function obtenerUsuarioPorId(req, res) {
 
 async function listarUsuarios(req, res) {
     try {
-        const usuarios = await usuariosService.listarUsuarios();
+        // Filtros opcionales de la URL: /usuarios?busqueda=ana&rol=E&estado=1
+        const { busqueda, rol, estado } = req.query;
+        const usuarios = await usuariosService.listarUsuarios({ busqueda, rol, estado });
         return res.status(200).json(usuarios);
     } catch (err) {
         return manejarError(res, err);
