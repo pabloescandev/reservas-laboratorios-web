@@ -1,5 +1,6 @@
 import './RegistroIncidencias.css';
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 import { ESTADOS_INCIDENCIA } from './estadosIncidencia';
 
 const API = 'http://localhost:3001/api';
@@ -11,6 +12,16 @@ const CLASES_ESTADO = {
 };
 
 const PRIORIDADES = { 1: 'Baja', 2: 'Media', 3: 'Alta' };
+
+function obtenerLabIdEquipo(equipo) {
+    return (
+        equipo?.lab_id ??
+        equipo?.id_laboratorio ??
+        equipo?.laboratorio_id ??
+        equipo?.labId ??
+        ''
+    );
+}
 
 async function pedir(ruta, opciones = {}) {
     const res = await fetch(`${API}${ruta}`, {
@@ -26,6 +37,9 @@ async function pedir(ruta, opciones = {}) {
 }
 
 export function RegistroIncidencias() {
+    const location = useLocation();
+    const equipoInicialId = location.state?.equipoSeleccionado ?? '';
+
     const [equipos, setEquipos] = useState([]);
     const [laboratorios, setLaboratorios] = useState([]);
     const [incidencias, setIncidencias] = useState([]);
@@ -33,11 +47,14 @@ export function RegistroIncidencias() {
     const [error, setError] = useState('');
     const [enviando, setEnviando] = useState(false);
     const [caracteres, setCaracteres] = useState(0);
-    // Panel lateral del formulario: cerrado al entrar a la vista
     const [panelAbierto, setPanelAbierto] = useState(false);
-    // Filtros de la cabecera (''=sin filtro). Solo maquetación: el #29 los aplicará a la tabla
     const [filtroLaboratorio, setFiltroLaboratorio] = useState('');
     const [filtroEquipo, setFiltroEquipo] = useState('');
+    const [equipoIdForm, setEquipoIdForm] = useState(
+        equipoInicialId ? String(equipoInicialId) : ''
+    );
+    const [aplicadoDesdeRuta, setAplicadoDesdeRuta] = useState(false);
+
     const campoEquipo = useRef(null);
     const botonAbrirPanel = useRef(null);
 
@@ -57,6 +74,28 @@ export function RegistroIncidencias() {
             .catch((err) => setError(`No se cargaron las incidencias: ${err.message}`));
     }, []);
 
+    // Cuando llegan los equipos y hay un ID enviado por navegación, selecciona el equipo y su laboratorio
+    useEffect(() => {
+        if (!equipoInicialId || aplicadoDesdeRuta || equipos.length === 0) return;
+
+        const eqEncontrado = equipos.find(
+            (eq) => String(eq.equ_id ?? eq.id) === String(equipoInicialId)
+        );
+
+        if (eqEncontrado) {
+            const idReal = String(eqEncontrado.equ_id ?? eqEncontrado.id);
+            const labId = obtenerLabIdEquipo(eqEncontrado);
+
+            setEquipoIdForm(idReal);
+            setFiltroEquipo(idReal);
+            if (labId) {
+                setFiltroLaboratorio(String(labId));
+            }
+            setPanelAbierto(true);
+            setAplicadoDesdeRuta(true);
+        }
+    }, [equipoInicialId, aplicadoDesdeRuta, equipos]);
+
     // Al abrir el panel, el foco va al primer campo del formulario
     useEffect(() => {
         if (panelAbierto) campoEquipo.current?.focus();
@@ -70,7 +109,6 @@ export function RegistroIncidencias() {
 
     function cerrarPanel() {
         setPanelAbierto(false);
-        // Devuelve el foco al botón que abrió el panel
         botonAbrirPanel.current?.focus();
     }
 
@@ -79,7 +117,6 @@ export function RegistroIncidencias() {
         else abrirPanel();
     }
 
-    // La tecla Escape cierra el panel cuando el foco está dentro de él
     function handleTeclaPanel(e) {
         if (e.key === 'Escape') cerrarPanel();
     }
@@ -96,13 +133,14 @@ export function RegistroIncidencias() {
             const creada = await pedir('/incidencias', {
                 method: 'POST',
                 body: JSON.stringify({
-                    idEquipo: Number(datos.get('idEquipo')),
+                    idEquipo: Number(equipoIdForm || datos.get('idEquipo')),
                     prioridad: Number(datos.get('prioridad')),
                     descripcion: datos.get('descripcion'),
                 }),
             });
             setIncidencias((anteriores) => [creada, ...anteriores]);
             formulario.reset();
+            setEquipoIdForm('');
             setCaracteres(0);
             setExito('Incidencia registrada correctamente');
             campoEquipo.current?.focus();
@@ -122,9 +160,12 @@ export function RegistroIncidencias() {
         );
     }
 
+    const laboratorioActual = laboratorios.find(
+        (lab) => String(lab.lab_id ?? lab.id) === String(filtroLaboratorio)
+    );
+
     return (
         <div className={`contenedor-incidencias ${panelAbierto ? 'con-panel-abierto' : ''}`}>
-            {/* Fuera del panel para que los errores (de carga o de envío) se vean con el panel abierto o cerrado */}
             <div role="alert" className="alerta-incidencias">{error && <p>{error}</p>}</div>
 
             <section className="tarjeta-tabla-incidencias" aria-labelledby="titulo-mis-incidencias">
@@ -152,7 +193,6 @@ export function RegistroIncidencias() {
 
                         <label className="campo-filtro-cabecera">
                             <span>Equipo</span>
-                            {/* Lista todos los equipos: no hace falta elegir antes un laboratorio */}
                             <select
                                 className="selector-filtro-cabecera"
                                 value={filtroEquipo}
@@ -220,7 +260,6 @@ export function RegistroIncidencias() {
                 </div>
             </section>
 
-            {/* Panel lateral derecho con el formulario (hidden lo saca de la vista y del lector de pantalla) */}
             <aside
                 id="panel-reporte-incidencia"
                 className="panel-lateral-inc"
@@ -249,6 +288,13 @@ export function RegistroIncidencias() {
                     </div>
                     <p>Los campos marcados con <span aria-hidden="true">*</span><span className="solo-lectores">asterisco</span> son obligatorios.</p>
 
+                    {laboratorioActual && (
+                        <div className="campo-incidencia">
+                            <span className="etiqueta-incidencia">Laboratorio del equipo</span>
+                            <p>{laboratorioActual.lab_nombre}</p>
+                        </div>
+                    )}
+
                     <div className="campo-incidencia">
                         <label className="etiqueta-incidencia" htmlFor="equipo-incidencia">
                             Equipo reportado <span aria-hidden="true">*</span>
@@ -258,6 +304,8 @@ export function RegistroIncidencias() {
                             id="equipo-incidencia"
                             name="idEquipo"
                             className="selector-incidencia"
+                            value={equipoIdForm}
+                            onChange={(e) => setEquipoIdForm(e.target.value)}
                             required
                             aria-required="true"
                         >
@@ -313,11 +361,9 @@ export function RegistroIncidencias() {
                         {enviando ? 'Registrando...' : 'Registrar incidencia'}
                     </button>
 
-                    {/* Las regiones existen siempre, para que el lector anuncie su contenido al cambiar */}
                     <div role="status">{exito && <p>{exito}</p>}</div>
                 </form>
             </aside>
-
         </div>
     );
 }

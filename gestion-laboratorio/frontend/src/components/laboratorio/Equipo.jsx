@@ -53,7 +53,9 @@ export function Equipo({
 
     function handleClick() {
         if(!destino || !equipoId) return;
-        navigate(destino)
+        navigate(destino, {
+            state: { equipoSeleccionado: equipoId },
+        });
     }
     
     return (
