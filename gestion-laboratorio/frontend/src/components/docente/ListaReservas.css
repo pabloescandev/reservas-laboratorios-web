@@ -67,6 +67,11 @@
   font-weight: 600;
   font-family: inherit;
   color: #ffffff;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
   cursor: pointer;
   transition: background-color 0.2s ease, transform 0.1s ease;
 }
@@ -173,7 +178,6 @@
 }
 
 /* Botón cancelar en fila */
-/* Botón cancelar en fila */
 .boton-cancelar-solicitud {
   background-color: #fef2f2;
   border: 1px solid #fecaca;
@@ -219,6 +223,7 @@
 
   .boton-nueva-reserva {
     width: auto;
+    display: inline-flex;
     flex-shrink: 0;
   }
 }

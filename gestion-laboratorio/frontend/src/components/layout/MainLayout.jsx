@@ -2,7 +2,7 @@ import './MainLayout.css';
 import { NavLink, useNavigate } from 'react-router';
 import { useState } from 'react';
 import {
-    Users, FlaskConical, Monitor, Clock, CalendarCheck, CalendarDays,
+    Users, FlaskConical, Monitor, CalendarCheck, CalendarDays,
     AlertTriangle, BarChart3, Building2, PanelLeftClose, PanelLeftOpen, UserPen,
 } from 'lucide-react';
 import { Notificaciones } from './Notificaciones';
@@ -13,7 +13,6 @@ const OPCIONES_POR_ROL = {
         { texto: 'Gestión de usuarios', ruta: '/admin/usuarios', Icono: Users },
         { texto: 'Gestión de laboratorios', ruta: '/admin/laboratorios', Icono: FlaskConical },
         { texto: 'Gestión de equipos', ruta: '/admin/equipos', Icono: Monitor },
-        { texto: 'Gestión de horarios', ruta: '/admin/horarios', Icono: Clock },
         { texto: 'Calendario de laboratorio', ruta: '/calendario-laboratorio', Icono: CalendarDays },
         { texto: 'Gestión de reservas', ruta: '/admin/reservas', Icono: CalendarCheck },
         { texto: 'Gestión de incidencias', ruta: '/admin/incidencias', Icono: AlertTriangle },
@@ -51,12 +50,9 @@ export function MainLayout({ rol, nombreUsuario, children }) {
         } catch { /* sin almacenamiento: solo no se recuerda */ }
     }
 
-    // Ventana "Mi perfil" (#25) y nombre que se muestra en la barra (cambia al guardar el perfil)
     const [perfilAbierto, setPerfilAbierto] = useState(false);
     const [nombreMostrado, setNombreMostrado] = useState(nombreUsuario);
 
-    // Al guardar el perfil: actualiza el nombre de la barra y la sesión guardada en localStorage,
-    // para que las demás páginas también muestren el nombre nuevo
     function handlePerfilGuardado(usuario) {
         setNombreMostrado(`${usuario.usu_nombres} ${usuario.usu_apellidos}`);
         try {

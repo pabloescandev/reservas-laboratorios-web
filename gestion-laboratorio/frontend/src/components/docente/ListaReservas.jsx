@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import {
     ESTADOS_RESERVA,
     cancelarReserva,
@@ -57,7 +58,7 @@ export function ListaReservas() {
         <section className="tarjeta-historial">
             <div className="encabezado-historial">
                 <h2 className="titulo-tarjeta">Mis solicitudes de laboratorio</h2>
-                
+
                 <input
                     id="buscar-laboratorio"
                     type="search"
@@ -66,12 +67,14 @@ export function ListaReservas() {
                     value={busqueda}
                     onChange={(e) => setBusqueda(e.target.value)}
                 />
-                
-                <button type="button" className="boton-nueva-reserva">
-                    Nueva reserva
-                </button>
-            </div>
 
+                <Link
+                    to="/calendario-laboratorio"
+                    className="boton-nueva-reserva"
+                >
+                    Nueva reserva
+                </Link>
+            </div>
 
             {error && (
                 <p className="mensaje-reserva mensaje-reserva-error" role="alert">

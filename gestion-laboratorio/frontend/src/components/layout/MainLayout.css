@@ -62,7 +62,7 @@
 
 .opcion-laboratorios {
   margin-right: auto;
-  margin-left: -450px;
+  margin-left: -350px;
   font-weight: 600;
   color: #0f172a;
 }
@@ -286,7 +286,7 @@ a.opcion-menu[aria-current="page"] {
     width: 36px;
     height: 36px;
     border: none;
-    border-radius: 8px;
+    border-radius: 8  px;
     background: transparent;
     color: inherit;
     cursor: pointer;
