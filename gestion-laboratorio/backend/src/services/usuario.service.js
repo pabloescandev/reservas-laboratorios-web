@@ -140,10 +140,58 @@ async function actualizarUsuario(id, { correo, password, rol, nombres, apellidos
   return await obtenerUsuarioPorId(id);
 }
 
+// Mismas reglas que el formulario: al menos 3 letras, sin números
+const PATRON_NOMBRE = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]{3,}$/;
+
+// Perfil propio: el id sale del token (req.user.sub), nunca de la URL ni del cuerpo
+async function actualizarPerfil(idSesion, datos) {
+  const { nombres, apellidos, passwordActual, passwordNueva, rol, estado } = datos;
+
+  // El usuario no puede cambiar su rol ni desactivarse desde su perfil
+  if (rol !== undefined || estado !== undefined) {
+    throw crearError("No puedes cambiar tu rol ni tu estado desde tu perfil", 403);
+  }
+
+  const nombresLimpios = String(nombres ?? "").trim();
+  const apellidosLimpios = String(apellidos ?? "").trim();
+  if (!PATRON_NOMBRE.test(nombresLimpios) || !PATRON_NOMBRE.test(apellidosLimpios)) {
+    throw crearError("Nombres y apellidos deben tener al menos 3 letras y sin números", 400);
+  }
+
+  const usuario = await usuarioRepository.findConHashById(idSesion);
+  if (!usuario) {
+    throw crearError("Usuario no encontrado", 404);
+  }
+
+  // La contraseña solo cambia si llega una nueva, y para eso hay que confirmar la actual
+  let contraseniaHash = null;
+  if (passwordNueva) {
+    if (String(passwordNueva).length < 3) {
+      throw crearError("La nueva contraseña debe tener al menos 3 caracteres", 400);
+    }
+    if (!passwordActual) {
+      throw crearError("Ingresa tu contraseña actual para cambiarla", 400);
+    }
+    const actualValida = await bcrypt.compare(String(passwordActual), usuario.usu_contrasenia_hash);
+    if (!actualValida) {
+      throw crearError("La contraseña actual no es correcta", 400);
+    }
+    contraseniaHash = await bcrypt.hash(String(passwordNueva), 10);
+  }
+
+  await usuarioRepository.updatePerfil(idSesion, {
+    nombres: nombresLimpios,
+    apellidos: apellidosLimpios,
+    contraseniaHash,
+  });
+  return await obtenerUsuarioPorId(idSesion);
+}
+
 module.exports = {
   login,
   crearUsuario,
   listarUsuarios,
   obtenerUsuarioPorId,
   actualizarUsuario,
+  actualizarPerfil,
 };

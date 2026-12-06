@@ -126,6 +126,33 @@
   color: #b91c1c;
 }
 
+/* Botón "Mi perfil" (#25): abre la ventana para editar el perfil propio */
+.boton-perfil {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: transparent;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  color: #0e7490;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.boton-perfil:hover {
+  background-color: #ecfeff;
+  border-color: #06b6d4;
+}
+
+.boton-perfil:focus-visible {
+  outline: 3px solid #0e7490;
+  outline-offset: 2px;
+}
+
 .area-contenido {
   padding: 20px 16px;
   flex: 1;

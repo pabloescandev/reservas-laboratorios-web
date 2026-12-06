@@ -64,10 +64,32 @@ async function actualizarUsuario(req, res) {
     }
 }
 
+// GET /perfil: datos del usuario de la sesión (el id viene del token)
+async function obtenerPerfil(req, res) {
+    try {
+        const usuario = await usuariosService.obtenerUsuarioPorId(req.user.sub);
+        return res.status(200).json(usuario);
+    } catch (err) {
+        return manejarError(res, err);
+    }
+}
+
+// PUT /perfil: el usuario de la sesión edita sus propios nombres, apellidos y contraseña
+async function actualizarPerfil(req, res) {
+    try {
+        const usuario = await usuariosService.actualizarPerfil(req.user.sub, req.body || {});
+        return res.status(200).json(usuario);
+    } catch (err) {
+        return manejarError(res, err);
+    }
+}
+
 module.exports = {
     login,
     crearUsuario,
     listarUsuarios,
     obtenerUsuarioPorId,
     actualizarUsuario,
+    obtenerPerfil,
+    actualizarPerfil,
 };
