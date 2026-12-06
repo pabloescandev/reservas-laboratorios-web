@@ -59,6 +59,7 @@ export function Franjas({
                                 etiqueta: franjaInfo.etiqueta,
                                 entrada: franjaInfo.entrada,
                                 salida: franjaInfo.salida,
+                                horId: datoDia?.horId ?? null,
                             });
                         }}
                     >

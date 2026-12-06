@@ -3,6 +3,7 @@ import { listarLaboratorios } from '../../services/laboratorioService';
 import { obtenerDisponibilidad } from '../../services/reservaService';
 import { TarjetaDia } from './TarjetaDia';
 import { PanelLateralLaboratorio } from './PanelLateralLaboratorio';
+import { BarraAccionCalendario } from './BarraAccionCalendario';
 import { listarEquipos } from '../../services/equipoService';
 import './CalendarioLaboratorio.css';
 
@@ -76,7 +77,10 @@ function construirAgendaPorDia(disponibilidad) {
                 estado = 'reservada';
             }
 
-            agendaPorDia[diaNumero][etiqueta] = { estado };
+            agendaPorDia[diaNumero][etiqueta] = {
+                estado,
+                horId: franja.hor_id ?? franja.id ?? null,
+            };
         });
     });
 
@@ -92,6 +96,7 @@ function construirAgendaPorDia(disponibilidad) {
 
 export function CalendarioLaboratorio({
     laboratorioIdExterno = '',
+    rol = 'docente',
     onSeleccionarFranja,
 }) {
     const [laboratorios, setLaboratorios] = useState([]);
@@ -254,6 +259,9 @@ export function CalendarioLaboratorio({
         };
     }, [labSeleccionado]);
 
+    const franjaActivaDelLab =
+        franjaSenalada?.lab_id === Number(labSeleccionado) ? franjaSenalada : null;
+
     return (
         <>
             <section
@@ -341,27 +349,32 @@ export function CalendarioLaboratorio({
                                 fechaISO={dia.fechaISO}
                                 franjas={franjas}
                                 agendaDia={agendaPorDia[dia.numero] || {}}
-                                franjaSenalada={
-                                    franjaSenalada?.lab_id === Number(labSeleccionado)
-                                        ? franjaSenalada
-                                        : null
-                                }
+                                franjaSenalada={franjaActivaDelLab}
                                 onSeleccionarFranja={handleToggleSenalarFranja}
                             />
                         ))}
                     </div>
                 )}
+
+                {/* <-- AQUÍ: Botón y pestaña flotante debajo del calendario --> */}
+                <BarraAccionCalendario
+                    rol={rol}
+                    laboratorio={laboratorioActual}
+                    franjaSenalada={franjaActivaDelLab}
+                    onCompletarAccion={() => {
+                        setFranjaSenalada(null);
+                        if (labSeleccionado !== '') {
+                            cargarDisponibilidad(labSeleccionado, lunesActual);
+                        }
+                    }}
+                />
             </section>
 
             <PanelLateralLaboratorio
                 laboratorio={laboratorioActual}
                 equipos={equiposLab}
                 cargandoEquipos={cargandoEquipos}
-                franjaSenalada={
-                    franjaSenalada?.lab_id === Number(labSeleccionado)
-                        ? franjaSenalada
-                        : null
-                }
+                franjaSenalada={franjaActivaDelLab}
                 abierto={panelAbierto}
                 onToggleAbrir={() => setPanelAbierto((prev) => !prev)}
             />
