@@ -57,10 +57,7 @@ export function ListaReservas() {
         <section className="tarjeta-historial">
             <div className="encabezado-historial">
                 <h2 className="titulo-tarjeta">Mis solicitudes de laboratorio</h2>
-
-                <label htmlFor="buscar-laboratorio" className="solo-lectores">
-                    Buscar por nombre de laboratorio
-                </label>
+                
                 <input
                     id="buscar-laboratorio"
                     type="search"

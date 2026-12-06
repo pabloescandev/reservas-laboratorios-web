@@ -169,7 +169,12 @@
   transform: scale(0.99);
 }
 
+/* ===== TABLET Y COMPUTADORA (>= 768px) ===== */
 @media (min-width: 768px) {
+  .tarjeta-historial {
+    padding: 24px 28px;
+  }
+
   .encabezado-historial {
     flex-direction: row;
     align-items: center;
@@ -180,14 +185,6 @@
     width: auto;
     flex-shrink: 0;
   }
-}
-
-/* ===== TABLET Y COMPUTADORA (>= 768px) ===== */
-@media (min-width: 768px) {
-  .tarjeta-historial {
-    padding: 24px 28px;
-  }
-<<<<<<< HEAD:gestion-laboratorio/frontend/src/components/docente/ReservaLaboratorio.css
 
   .fila-doble-reserva {
     flex-direction: row;
@@ -199,13 +196,20 @@
   }
 }
 
+/* Accesibilidad por teclado */
 .selector-reserva:focus-visible,
 .entrada-reserva:focus-visible,
 .area-motivo:focus-visible,
 .boton-solicitar:focus-visible,
-.boton-cancelar-solicitud:focus-visible {
-    outline: 3px solid #0e7490;
-    outline-offset: 2px;
-=======
->>>>>>> origin/issue-docente-formulario-calendario:gestion-laboratorio/frontend/src/components/docente/ListaReservas.css
+.boton-cancelar-solicitud:focus-visible,
+.boton-nueva-reserva:focus-visible {
+  outline: 3px solid #0e7490;
+  outline-offset: 2px;
+}
+
+.buscador-reservas {
+  margin-right: auto;
+  margin-left: 10px;
+  font-weight: 600;
+  color: #0f172a;
 }
