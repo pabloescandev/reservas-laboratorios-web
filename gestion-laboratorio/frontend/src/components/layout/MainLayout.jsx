@@ -2,7 +2,7 @@ import './MainLayout.css';
 import { NavLink, useNavigate } from 'react-router';
 import { useState } from 'react';
 import {
-    Users, FlaskConical, Monitor, Clock, CalendarCheck,
+    Users, FlaskConical, Monitor, Clock, CalendarCheck, CalendarDays,
     AlertTriangle, BarChart3, Building2, PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react';
 import { Notificaciones } from './Notificaciones';
@@ -13,15 +13,18 @@ const OPCIONES_POR_ROL = {
         { texto: 'Gestión de laboratorios', ruta: '/admin/laboratorios', Icono: FlaskConical },
         { texto: 'Gestión de equipos', ruta: '/admin/equipos', Icono: Monitor },
         { texto: 'Gestión de horarios', ruta: '/admin/horarios', Icono: Clock },
+        { texto: 'Calendario de laboratorio', ruta: '/calendario-laboratorio', Icono: CalendarDays },
         { texto: 'Gestión de reservas', ruta: '/admin/reservas', Icono: CalendarCheck },
         { texto: 'Gestión de incidencias', ruta: '/admin/incidencias', Icono: AlertTriangle },
         { texto: 'Reportes', ruta: '/admin/reportes', Icono: BarChart3 },
     ],
     Estudiante: [
+        { texto: 'Calendario de laboratorio', ruta: '/calendario-laboratorio', Icono: CalendarDays },
         { texto: 'Reserva de puesto/equipo', ruta: '/estudiante/reservas', Icono: Monitor },
         { texto: 'Reporte de incidencia', ruta: '/incidencias', Icono: AlertTriangle },
     ],
     Docente: [
+        { texto: 'Calendario de laboratorio', ruta: '/calendario-laboratorio', Icono: CalendarDays },
         { texto: 'Reserva de laboratorio', ruta: '/docente/reservas', Icono: CalendarCheck },
         { texto: 'Reporte de incidencia', ruta: '/incidencias', Icono: AlertTriangle },
     ],
@@ -94,7 +97,7 @@ export function MainLayout({ rol, nombreUsuario, children }) {
                             className="opcion-menu"
                             title={colapsada ? texto : undefined}
                         >
-                            <Icono size={20} aria-hidden="true" />
+                            {Icono && <Icono size={20} aria-hidden="true" />}
                             <span className="texto-opcion">{texto}</span>
                         </NavLink>
                     ))}

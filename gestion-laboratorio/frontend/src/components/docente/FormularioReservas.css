@@ -1,14 +1,5 @@
 /* ===== BASE: CELULAR PRIMERO (Mobile-First) ===== */
-.contenedor-reservas {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  color: #0f172a;
-}
-
-.tarjeta-solicitud,
-.tarjeta-historial {
+.tarjeta-solicitud {
   width: 100%;
   background-color: #ffffff;
   border: 1px solid #e2e8f0;
@@ -19,6 +10,8 @@
   flex-direction: column;
   gap: 16px;
   box-sizing: border-box;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: #0f172a;
 }
 
 .titulo-tarjeta {
@@ -108,77 +101,6 @@
   transform: scale(0.99);
 }
 
-/* Tabla de estado de reservas */
-.tarjeta-historial {
-  overflow-x: auto;
-}
-
-.tabla-solicitudes {
-  width: 100%;
-  min-width: 650px;
-  border-collapse: collapse;
-  font-size: 14px;
-  text-align: left;
-}
-
-.tabla-solicitudes thead {
-  background-color: #f8fafc;
-  border-bottom: 2px solid #e2e8f0;
-}
-
-.tabla-solicitudes th {
-  padding: 12px 14px;
-  font-weight: 600;
-  color: #475569;
-  text-transform: uppercase;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-}
-
-.tabla-solicitudes td {
-  padding: 14px;
-  border-bottom: 1px solid #f1f5f9;
-  color: #1e293b;
-}
-
-.tabla-solicitudes tbody tr:hover {
-  background-color: #f8fafc;
-}
-
-/* Badges visuales para los 3 estados de la reserva */
-.badge-estado {
-  display: inline-block;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
-.estado-aprobada {
-  background-color: #dcfce7;
-  color: #166534;
-}
-
-.estado-pendiente {
-  background-color: #fef9c3;
-  color: #854d0e;
-}
-
-.estado-rechazada {
-  background-color: #fee2e2;
-  color: #991b1b;
-}
-
-.estado-cancelada {
-  background-color: #e2e8f0;
-  color: #334155;
-}
-
-.estado-finalizada {
-  background-color: #e0f2fe;
-  color: #075985;
-}
-
 .ayuda-reserva {
   margin: 0;
   font-size: 13px;
@@ -203,27 +125,9 @@
   color: #15803d;
 }
 
-.boton-cancelar-solicitud {
-  min-height: 32px;
-  padding: 0 10px;
-  background-color: #ffffff;
-  border: 1px solid #fca5a5;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  color: #b91c1c;
-  cursor: pointer;
-}
-
-.boton-cancelar-solicitud:hover {
-  background-color: #fef2f2;
-}
-
 /* ===== TABLET Y COMPUTADORA (>= 768px) ===== */
 @media (min-width: 768px) {
-  .tarjeta-solicitud,
-  .tarjeta-historial {
+  .tarjeta-solicitud {
     padding: 24px 28px;
   }
 
@@ -235,13 +139,4 @@
     width: auto;
     align-self: flex-end;
   }
-}
-
-.selector-reserva:focus-visible,
-.entrada-reserva:focus-visible,
-.area-motivo:focus-visible,
-.boton-solicitar:focus-visible,
-.boton-cancelar-solicitud:focus-visible {
-    outline: 3px solid #0e7490;
-    outline-offset: 2px;
 }
