@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import './Equipo.css';
 
 const ETIQUETAS_ESTADO = {
@@ -13,12 +14,22 @@ function obtenerClaseEstado(estado) {
     return 'equipo-badge';
 }
 
+function obtenerRutaIncidencias() {
+    try {
+        const usuario = JSON.parse(localStorage.getItem('usuario'));
+        return usuario?.usu_rol === 'A' ? '/admin/incidencias' : '/incidencias';
+    } catch {
+        return '/incidencias';
+    }
+}
+
 export function Equipo({
     equipo,
     mostrarCodigo = true,
     mostrarTipo = true,
     mostrarEstado = true,
     compacto = true,
+    to,
 }) {
     if (!equipo) {
         return null;
@@ -28,26 +39,29 @@ export function Equipo({
     const tipo = equipo.equ_tipo ?? equipo.tipo ?? '—';
     const estado = equipo.equ_estado ?? equipo.estado ?? 'O';
     const etiquetaEstado = ETIQUETAS_ESTADO[estado] || estado;
+    const destino = to ?? obtenerRutaIncidencias();
 
     return (
-        <article
-            className={`equipo-item ${compacto ? 'equipo-item-compacto' : 'equipo-item-completo'}`}
-            data-equ-id={equipo.equ_id ?? equipo.id}
-        >
-            <div className="equipo-datos-principales">
-                {mostrarCodigo && (
-                    <span className="equipo-codigo">{codigo}</span>
-                )}
-                {mostrarTipo && (
-                    <span className="equipo-tipo">{tipo}</span>
-                )}
-            </div>
+        <Link to={destino} className="equipo-link">
+            <article
+                className={`equipo-item ${compacto ? 'equipo-item-compacto' : 'equipo-item-completo'}`}
+                data-equ-id={equipo.equ_id ?? equipo.id}
+            >
+                <div className="equipo-datos-principales">
+                    {mostrarCodigo && (
+                        <span className="equipo-codigo">{codigo}</span>
+                    )}
+                    {mostrarTipo && (
+                        <span className="equipo-tipo">{tipo}</span>
+                    )}
+                </div>
 
-            {mostrarEstado && (
-                <span className={obtenerClaseEstado(estado)}>
-                    {etiquetaEstado}
-                </span>
-            )}
-        </article>
+                {mostrarEstado && (
+                    <span className={obtenerClaseEstado(estado)}>
+                        {etiquetaEstado}
+                    </span>
+                )}
+            </article>
+        </Link>
     );
 }
