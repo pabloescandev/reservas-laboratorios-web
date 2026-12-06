@@ -21,7 +21,7 @@ const OPCIONES_POR_ROL = {
     ],
     Estudiante: [
         { texto: 'Calendario de laboratorio', ruta: '/calendario-laboratorio', Icono: CalendarDays },
-        { texto: 'Reserva de puesto/equipo', ruta: '/estudiante/reservas', Icono: Monitor },
+        { texto: 'Mis reservas', ruta: '/estudiante/reservas', Icono: Monitor },
         { texto: 'Reporte de incidencia', ruta: '/incidencias', Icono: AlertTriangle },
     ],
     Docente: [

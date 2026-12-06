@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { listarLaboratorios, obtenerLaboratorio, editarLaboratorio, crearLaboratorio } from '../../services/laboratorioService';
+
 import './GestionLaboratorios.css';
 
 const ETIQUETAS_ESTADO = {

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { listarLaboratorios } from '../../services/laboratorioService';
+import { FormularioHorario } from './FormularioHorario';
+
 import {
-    crearHorario,
     listarHorariosPorLaboratorio,
 } from '../../services/horarioService';
 import {
-    crearBloqueo,
     listarBloqueos,
 } from '../../services/bloqueoService';
 import { obtenerDisponibilidad } from '../../services/reservaService';
@@ -162,78 +162,6 @@ export function GestionHorarios() {
         }
     }, [labSeleccionado]);
 
-    async function handleGuardarHorario(e) {
-        e.preventDefault();
-        setMensajeError('');
-        setMensajeExito('');
-
-        const formulario = e.currentTarget;
-        const datos = Object.fromEntries(new FormData(formulario).entries());
-
-        const idLaboratorio = Number(datos.idLaboratorio);
-        const diaSemana = Number(datos.diaSemana);
-        const entrada = String(datos.entrada || '').trim();
-        const salida = String(datos.salida || '').trim();
-        const fechaBloqueo = String(datos.fechaBloqueo || '').trim();
-        const horaBloqueo = String(datos.bloqueo || '').trim();
-
-        if (!idLaboratorio || !diaSemana || !entrada || !salida) {
-            setMensajeError('Complete laboratorio, día, hora de entrada y hora de salida.');
-            return;
-        }
-
-        if (entrada >= salida) {
-            setMensajeError('La hora de salida debe ser mayor que la hora de entrada.');
-            return;
-        }
-
-        if (!fechaBloqueo && horaBloqueo) {
-            setMensajeError('Seleccione una fecha de bloqueo para indicar hora de bloqueo.');
-            return;
-        }
-
-        if (fechaBloqueo && horaBloqueo && (horaBloqueo < entrada || horaBloqueo >= salida)) {
-            setMensajeError('La hora de bloqueo debe estar dentro de la franja horaria registrada.');
-            return;
-        }
-
-        try {
-            setGuardando(true);
-            await crearHorario({
-                labId: idLaboratorio,
-                diaSemana,
-                entrada,
-                salida,
-            });
-
-            if (fechaBloqueo) {
-                await crearBloqueo({
-                    tipo: 'C',
-                    motivo: 'Bloqueo puntual configurado en horario',
-                    fechaInicio: fechaBloqueo,
-                    fechaFin: fechaBloqueo,
-                    diaSemana,
-                    horaInicio: horaBloqueo || null,
-                    horaFin: horaBloqueo ? salida : null,
-                    labId: idLaboratorio,
-                });
-            }
-
-            formulario.reset();
-            setLabSeleccionado(idLaboratorio);
-            await cargarHorariosYDisponibilidad(idLaboratorio);
-            setMensajeExito(
-                fechaBloqueo
-                    ? 'Franja horaria y bloqueo registrados correctamente.'
-                    : 'Franja horaria registrada correctamente.'
-            );
-        } catch (err) {
-            console.error('Error al guardar franja:', err);
-            setMensajeError(err.message || 'No se pudo registrar la franja horaria');
-        } finally {
-            setGuardando(false);
-        }
-    }
 
     function buscarBloqueoParaHorario(item) {
         return bloqueosBD.find((b) => {
@@ -276,124 +204,25 @@ export function GestionHorarios() {
             {mensajeExito && <p className="texto-ayuda">{mensajeExito}</p>}
 
             {/* 1. Formulario mapeado directamente a los campos de la BD */}
-            <form className="tarjeta-config-horario" onSubmit={handleGuardarHorario}>
+            <section className="tarjeta-config-horario" aria-labelledby="titulo-config-horario">
                 <div className="encabezado-tarjeta">
-                    <h2 className="titulo-horario">
+                    <h2 id="titulo-config-horario" className="titulo-horario">
                         Definir horario y bloqueos de laboratorio
                     </h2>
                 </div>
 
-                <p className="subtitulo-seccion">1. Horario base de atención</p>
-                <div className="fila-campos-horario">
-                    <div className="campo-horario">
-                        <label className="etiqueta-horario" htmlFor="lab-horario">
-                            Laboratorio:
-                        </label>
-                        <select
-                            id="lab-horario"
-                            name="idLaboratorio"
-                            className="selector-horario"
-                            value={labSeleccionado}
-                            onChange={(e) => setLabSeleccionado(Number(e.target.value))}
-                            required
-                        >
-                            {laboratorios.map((lab) => (
-                                <option key={lab.id} value={lab.id}>
-                                    {lab.nombre}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="campo-horario">
-                        <label className="etiqueta-horario" htmlFor="dia-semana">
-                            Día de la semana:
-                        </label>
-                        <select
-                            id="dia-semana"
-                            name="diaSemana"
-                            className="selector-horario"
-                            required
-                        >
-                            {diasOpciones.map((dia) => (
-                                <option key={dia.numero} value={dia.numero}>
-                                    {dia.nombre}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="campo-horario">
-                        <label className="etiqueta-horario" htmlFor="hora-entrada">
-                            Hora de entrada:
-                        </label>
-                        <input
-                            id="hora-entrada"
-                            name="entrada"
-                            type="time"
-                            className="caja-horario"
-                            required
-                        />
-                    </div>
-
-                    <div className="campo-horario">
-                        <label className="etiqueta-horario" htmlFor="hora-salida">
-                            Hora de salida:
-                        </label>
-                        <input
-                            id="hora-salida"
-                            name="salida"
-                            type="time"
-                            className="caja-horario"
-                            required
-                        />
-                    </div>
-                </div>
-
-                <p className="subtitulo-seccion">
-                    2. Bloqueo puntual (Opcional - dejar vacío si no hay bloqueo)
-                </p>
-                <div className="fila-campos-horario">
-                    <div className="campo-horario">
-                        <label className="etiqueta-horario" htmlFor="fecha-bloqueo">
-                            Fecha de bloqueo:
-                        </label>
-                        <input
-                            id="fecha-bloqueo"
-                            name="fechaBloqueo"
-                            type="date"
-                            min={fechaMinimaHoy}
-                            className="caja-horario caja-bloqueo-opcional"
-                        />
-                        <span className="texto-ayuda">
-                            Día específico en que se suspende la atención
-                        </span>
-                    </div>
-
-                    <div className="campo-horario">
-                        <label className="etiqueta-horario" htmlFor="hora-bloqueo">
-                            Hora de bloqueo:
-                        </label>
-                        <input
-                            id="hora-bloqueo"
-                            name="bloqueo"
-                            type="time"
-                            className="caja-horario caja-bloqueo-opcional"
-                        />
-                        <span className="texto-ayuda">
-                            Hora en la que inicia el bloqueo en esa fecha
-                        </span>
-                    </div>
-                </div>
-
-                <button
-                    type="submit"
-                    className="boton-guardar-horario"
-                    disabled={guardando}
-                >
-                    {guardando ? 'Guardando...' : 'Guardar configuración'}
-                </button>
-            </form>
+                <FormularioHorario
+                    laboratorios={laboratorios}
+                    labId={labSeleccionado}
+                    onCambiarLab={setLabSeleccionado}
+                    onGuardado={async (idLab, mensaje) => {
+                        setMensajeError('');
+                        setLabSeleccionado(idLab);
+                        await cargarHorariosYDisponibilidad(idLab);
+                        setMensajeExito(mensaje);
+                    }}
+                />
+            </section>
 
             {/* 2. Tabla de registros configurados para el laboratorio seleccionado */}
             <section className="tarjeta-tabla-horarios">

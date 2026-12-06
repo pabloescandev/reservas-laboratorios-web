@@ -187,25 +187,4 @@
   .tarjeta-historial {
     padding: 24px 28px;
   }
-<<<<<<< HEAD:gestion-laboratorio/frontend/src/components/docente/ReservaLaboratorio.css
-
-  .fila-doble-reserva {
-    flex-direction: row;
-  }
-
-  .boton-solicitar {
-    width: auto;
-    align-self: flex-end;
-  }
-}
-
-.selector-reserva:focus-visible,
-.entrada-reserva:focus-visible,
-.area-motivo:focus-visible,
-.boton-solicitar:focus-visible,
-.boton-cancelar-solicitud:focus-visible {
-    outline: 3px solid #0e7490;
-    outline-offset: 2px;
-=======
->>>>>>> origin/issue-docente-formulario-calendario:gestion-laboratorio/frontend/src/components/docente/ListaReservas.css
 }

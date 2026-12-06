@@ -1,0 +1,160 @@
+/* ===== Barra de filtros ===== */
+.lista-estudiante .barra-filtros-res {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+/* Estado: grupo de botones tipo "segmentos" */
+.lista-estudiante .filtros-estado-res {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.lista-estudiante .boton-filtro-res {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.lista-estudiante .boton-filtro-res:hover { background: #ecfeff; color: #0e7490; }
+
+/* Activo: relleno sólido; además se anuncia con aria-pressed */
+.lista-estudiante .boton-filtro-res.activo {
+  background: #0e7490;
+  color: #ffffff;
+}
+.lista-estudiante .boton-filtro-res.activo:hover { background: #155e75; color: #ffffff; }
+
+/* ===== "Más filtros" ===== */
+.lista-estudiante .caja-filtros-res { position: relative; }
+
+.lista-estudiante summary.boton-filtro-res {
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+  color: #0f172a;
+}
+.lista-estudiante summary.boton-filtro-res::-webkit-details-marker { display: none; }
+.lista-estudiante summary.boton-filtro-res::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-left: 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.15s ease;
+}
+.lista-estudiante .caja-filtros-res[open] > summary.boton-filtro-res::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+
+/* Panel desplegable, flotando sobre la tabla */
+.lista-estudiante .panel-filtros-res {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(150px, 1fr));
+  gap: 14px;
+  width: 360px;
+  max-width: calc(100vw - 48px);
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+}
+
+.lista-estudiante .campo-filtro-res {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #334155;
+}
+/* Laboratorio ocupa todo el ancho */
+.lista-estudiante .campo-filtro-res:first-child { grid-column: 1 / -1; }
+
+.lista-estudiante .campo-filtro-res select,
+.lista-estudiante .campo-filtro-res input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 38px;
+  padding: 0 10px;
+  background: #f8fafc;
+  border: 1px solid #64748b;   /* borde con contraste 3:1 */
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  color: #0f172a;
+}
+
+.lista-estudiante .boton-limpiar-filtros-res {
+  grid-column: 1 / -1;
+  height: 38px;
+  background: #ffffff;
+  border: 1.5px solid #0e7490;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0e7490;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.lista-estudiante .boton-limpiar-filtros-res:hover:not(:disabled) { background: #ecfeff; }
+.lista-estudiante .boton-limpiar-filtros-res:disabled {
+  border-color: #cbd5e1;
+  color: #475569;
+  cursor: not-allowed;
+}
+
+/* Foco visible */
+.lista-estudiante .boton-filtro-res:focus-visible,
+.lista-estudiante .campo-filtro-res select:focus-visible,
+.lista-estudiante .campo-filtro-res input:focus-visible,
+.lista-estudiante .boton-limpiar-filtros-res:focus-visible {
+  outline: 3px solid #0e7490;
+  outline-offset: 2px;
+}
+
+/* Móvil: el panel ocupa todo el ancho y los botones pasan a varias filas */
+@media (max-width: 639px) {
+  .lista-estudiante .barra-filtros-res { flex-direction: column; align-items: stretch; }
+  .lista-estudiante .caja-filtros-res { width: 100%; }
+  .lista-estudiante summary.boton-filtro-res { justify-content: space-between; width: 100%; box-sizing: border-box; }
+  .lista-estudiante .panel-filtros-res {
+    position: static;
+    width: auto;
+    max-width: none;
+    grid-template-columns: 1fr;
+    box-shadow: none;
+  }
+}

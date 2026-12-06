@@ -1,6 +1,8 @@
 import { Component } from 'react';
 import { FormularioReservas } from '../docente/FormularioReservas';
 import './BarraAccionCalendario.css';
+import { FormularioReservaEstudiante } from '../estudiante/FormularioReservaEstudiante';
+import { FormularioHorario } from '../administrador/FormularioHorario';
 // Agreguen aqui los formularios
 
 const CONFIG_ROL = {
@@ -29,6 +31,7 @@ export class BarraAccionCalendario extends Component {
         super(props);
         this.state = {
             abierta: false,
+            modo: 'reservar', // 'reservar' o 'franja'
         };
     }
 
@@ -36,8 +39,14 @@ export class BarraAccionCalendario extends Component {
         const { rol, franjaSenalada } = this.props;
         const config = CONFIG_ROL[rol] || CONFIG_ROL.docente;
 
-        // Si el rol requiere franja y se deselecciona mientras está abierta, la cerramos
-        if (this.state.abierta && config.requiereFranja && prevProps.franjaSenalada && !franjaSenalada) {
+        // Si se está reservando y se deselecciona la franja, cerramos la ventana
+        if (
+            this.state.abierta &&
+            this.state.modo === 'reservar' &&
+            config.requiereFranja &&
+            prevProps.franjaSenalada &&
+            !franjaSenalada
+        ) {
             this.setState({ abierta: false });
         }
     }
@@ -45,28 +54,46 @@ export class BarraAccionCalendario extends Component {
     togglePestana = () => {
         const { rol = 'docente', franjaSenalada } = this.props;
         const config = CONFIG_ROL[rol] || CONFIG_ROL.docente;
-        const bloqueadoPorFranja = !this.state.abierta && config.requiereFranja && !franjaSenalada;
+        const reservando = this.state.abierta && this.state.modo === 'reservar';
+        const bloqueadoPorFranja = !reservando && config.requiereFranja && !franjaSenalada;
 
         if (bloqueadoPorFranja) {
             return;
         }
 
-        this.setState((prevState) => ({
-            abierta: !prevState.abierta,
-        }));
+        this.setState({
+            abierta: !reservando,
+            modo: 'reservar',
+        });
+    };
+
+    abrirNuevaFranja = () => {
+        this.setState({ abierta: true, modo: 'franja' });
     };
 
     cerrarPestana = () => {
         this.setState({ abierta: false });
     };
 
-    manejarExito = () => {
-        this.props.onCompletarAccion?.();
+    manejarExito = (mensaje) => {
+        this.props.onCompletarAccion?.(mensaje);
         this.cerrarPestana();
     };
 
     renderContenidoPorRol() {
         const { rol, laboratorio, franjaSenalada } = this.props;
+
+        if (this.state.modo === 'franja') {
+            return (
+                <FormularioHorario
+                    laboratorios={
+                        laboratorio ? [{ id: laboratorio.lab_id, nombre: laboratorio.lab_nombre }] : []
+                    }
+                    labId={laboratorio?.lab_id}
+                    onGuardado={(_idLab, mensaje) => this.manejarExito(mensaje)}
+                />
+            );
+        }
 
         if (rol === 'docente') {
             return (
@@ -80,9 +107,11 @@ export class BarraAccionCalendario extends Component {
 
         if (rol === 'estudiante') {
             return (
-                <p className="texto-secundario">
-                    Vista de estudiante pendiente de integración de tu compañero.
-                </p>
+                <FormularioReservaEstudiante
+                    laboratorio={laboratorio}
+                    franjaSenalada={franjaSenalada}
+                    onExito={this.manejarExito}
+                />
             );
         }
 
@@ -99,26 +128,37 @@ export class BarraAccionCalendario extends Component {
 
     render() {
         const { rol = 'docente', franjaSenalada } = this.props;
-        const { abierta } = this.state;
+        const { abierta, modo } = this.state;
 
         const config = CONFIG_ROL[rol] || CONFIG_ROL.docente;
-        const bloqueadoPorFranja = !abierta && config.requiereFranja && !franjaSenalada;
-        const textoBoton = abierta ? config.textoCerrar : config.textoAbrir;
+        const reservando = abierta && modo === 'reservar';
+        const bloqueadoPorFranja = !reservando && config.requiereFranja && !franjaSenalada;
+        const textoBoton = reservando ? config.textoCerrar : config.textoAbrir;
+        const tituloVentana = modo === 'franja' ? 'Nueva franja horaria' : config.tituloPestana;
+        const mostrarBotonPrincipal = rol !== 'administrador';
 
         return (
             <div className="barra-accion-rol">
                 <div className="barra-accion-controles">
-                    <button
-                        type="button"
-                        className={`boton-accion-rol ${abierta ? 'boton-accion-activo' : ''}`}
-                        disabled={bloqueadoPorFranja}
-                        aria-expanded={abierta}
-                        onClick={this.togglePestana}
-                    >
-                        {textoBoton}
-                    </button>
+                    {mostrarBotonPrincipal && (
+                        <button
+                            type="button"
+                            className={`boton-accion-rol ${reservando ? 'boton-accion-activo' : ''}`}
+                            disabled={bloqueadoPorFranja}
+                            aria-expanded={reservando}
+                            onClick={this.togglePestana}
+                        >
+                            {textoBoton}
+                        </button>
+                    )}
 
-                    {bloqueadoPorFranja && (
+                    {rol === 'administrador' && (
+                        <button type="button" className="boton-accion-rol" onClick={this.abrirNuevaFranja}>
+                            Crear nueva franja horaria
+                        </button>
+                    )}
+
+                    {mostrarBotonPrincipal && bloqueadoPorFranja && (
                         <span className="ayuda-accion-rol">
                             Selecciona una franja libre en el calendario para continuar.
                         </span>
@@ -130,7 +170,7 @@ export class BarraAccionCalendario extends Component {
                         className="pestana-flotante-backdrop"
                         role="dialog"
                         aria-modal="true"
-                        aria-label={config.tituloPestana}
+                        aria-label={tituloVentana}
                         onClick={(e) => {
                             if (e.target === e.currentTarget) {
                                 this.cerrarPestana();
@@ -139,7 +179,7 @@ export class BarraAccionCalendario extends Component {
                     >
                         <div className="pestana-flotante-panel">
                             <div className="pestana-flotante-cabecera">
-                                <h3 className="pestana-flotante-titulo">{config.tituloPestana}</h3>
+                                <h3 className="pestana-flotante-titulo">{tituloVentana}</h3>
                                 <button
                                     type="button"
                                     className="pestana-flotante-cerrar"
