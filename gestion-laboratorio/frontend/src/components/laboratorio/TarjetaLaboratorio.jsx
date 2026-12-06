@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router';
 import './TarjetaLaboratorio.css';
 
-
 const ETIQUETAS_ESTADO = {
   D: 'Disponible',
   M: 'Mantenimiento',

@@ -211,6 +211,12 @@ a.opcion-menu[aria-current="page"] {
     outline-offset: 2px;
 }
 
+.equipo-link {
+    text-decoration: none;
+    color: inherit;
+    display: block; 
+}
+
 /* ===== PANTALLAS MEDIANAS Y COMPUTADORA (>= 768px) ===== */
 @media (min-width: 768px) {
   .pantalla-principal {
