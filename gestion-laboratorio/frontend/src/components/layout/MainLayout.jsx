@@ -1,30 +1,52 @@
 import './MainLayout.css';
 import { NavLink, useNavigate } from 'react-router';
+import { useState } from 'react';
+import {
+    Users, FlaskConical, Monitor, Clock, CalendarCheck,
+    AlertTriangle, BarChart3, Building2, PanelLeftClose, PanelLeftOpen,
+} from 'lucide-react';
 import { Notificaciones } from './Notificaciones';
 
 const OPCIONES_POR_ROL = {
     Administrador: [
-        { texto: 'Gestión de usuarios', ruta: '/admin/usuarios' },
-        { texto: 'Gestión de laboratorios', ruta: '/admin/laboratorios' },
-        { texto: 'Gestión de equipos', ruta: '/admin/equipos' },
-        { texto: 'Gestión de horarios', ruta: '/admin/horarios' },
-        { texto: 'Gestión de reservas', ruta: '/admin/reservas' },
-        { texto: 'Gestión de incidencias', ruta: '/admin/incidencias' },
-        { texto: 'Reportes', ruta: '/admin/reportes' },
+        { texto: 'Gestión de usuarios', ruta: '/admin/usuarios', Icono: Users },
+        { texto: 'Gestión de laboratorios', ruta: '/admin/laboratorios', Icono: FlaskConical },
+        { texto: 'Gestión de equipos', ruta: '/admin/equipos', Icono: Monitor },
+        { texto: 'Gestión de horarios', ruta: '/admin/horarios', Icono: Clock },
+        { texto: 'Gestión de reservas', ruta: '/admin/reservas', Icono: CalendarCheck },
+        { texto: 'Gestión de incidencias', ruta: '/admin/incidencias', Icono: AlertTriangle },
+        { texto: 'Reportes', ruta: '/admin/reportes', Icono: BarChart3 },
     ],
     Estudiante: [
-        { texto: 'Reserva de puesto/equipo', ruta: '/estudiante/reservas' },
-        { texto: 'Reporte de incidencia', ruta: '/incidencias' },
+        { texto: 'Reserva de puesto/equipo', ruta: '/estudiante/reservas', Icono: Monitor },
+        { texto: 'Reporte de incidencia', ruta: '/incidencias', Icono: AlertTriangle },
     ],
     Docente: [
-        { texto: 'Reserva de laboratorio', ruta: '/docente/reservas' },
-        { texto: 'Reporte de incidencia', ruta: '/incidencias' },
+        { texto: 'Reserva de laboratorio', ruta: '/docente/reservas', Icono: CalendarCheck },
+        { texto: 'Reporte de incidencia', ruta: '/incidencias', Icono: AlertTriangle },
     ],
 };
 
 export function MainLayout({ rol, nombreUsuario, children }) {
     const opciones = OPCIONES_POR_ROL[rol] || [];
     const navigate = useNavigate();
+
+
+    const [colapsada, setColapsada] = useState(() => {
+        try {
+            return localStorage.getItem('menuColapsado') === '1';
+        } catch {
+            return false;
+        }
+    });
+
+    function alternarMenu() {
+        const nuevo = !colapsada;
+        setColapsada(nuevo);
+        try {
+            localStorage.setItem('menuColapsado', nuevo ? '1' : '0');
+        } catch { /* sin almacenamiento: solo no se recuerda */ }
+    }
 
     function cerrarSesion() {
         localStorage.clear();
@@ -38,17 +60,42 @@ export function MainLayout({ rol, nombreUsuario, children }) {
             </a>
 
             {/* Barra lateral */}
-            <div className="barra-lateral">
-                <p className="titulo-sistema">Gestión de laboratorios</p>
+            <div className={`barra-lateral ${colapsada ? 'colapsada' : ''}`}>
+                <div className="cabecera-lateral">
 
-                <nav className="menu-navegacion" aria-label="Menú principal">
-                    <NavLink to="/inicio" className="opcion-menu opcion-laboratorios">
-                        Laboratorios
+                    <button
+                        type="button"
+                        className="boton-menu"
+                        onClick={alternarMenu}
+                        aria-expanded={!colapsada}
+                        aria-controls="menu-principal"
+                        aria-label={colapsada ? 'Expandir menú lateral' : 'Contraer menú lateral'}
+                    >
+                        {colapsada
+                            ? <PanelLeftOpen size={20} aria-hidden="true" />
+                            : <PanelLeftClose size={20} aria-hidden="true" />}
+                    </button>
+                </div>
+
+                <nav id="menu-principal" className="menu-navegacion" aria-label="Menú principal">
+                    <NavLink
+                        to="/inicio"
+                        className="opcion-menu opcion-laboratorios"
+                        title={colapsada ? 'Laboratorios' : undefined}
+                    >
+                        <Building2 size={20} aria-hidden="true" />
+                        <span className="texto-opcion">Laboratorios</span>
                     </NavLink>
 
-                    {opciones.map(({ texto, ruta }) => (
-                        <NavLink key={ruta} to={ruta} className="opcion-menu">
-                            {texto}
+                    {opciones.map(({ texto, ruta, Icono }) => (
+                        <NavLink
+                            key={ruta}
+                            to={ruta}
+                            className="opcion-menu"
+                            title={colapsada ? texto : undefined}
+                        >
+                            <Icono size={20} aria-hidden="true" />
+                            <span className="texto-opcion">{texto}</span>
                         </NavLink>
                     ))}
                 </nav>
@@ -57,11 +104,14 @@ export function MainLayout({ rol, nombreUsuario, children }) {
             {/* Columna derecha: Barra superior + Contenido */}
             <div className="zona-derecha">
                 <header className="barra-superior">
+                    <p className="titulo-sistema">Gestión de laboratorios</p>
+                    
                     <span>
                         <span className="solo-lectores">Rol: </span>
                         {rol}
                     </span>
 
+                    {/* Boton de notificaciones */}
                     <div className="perfil-usuario">
                         <Notificaciones />
                         <span>
@@ -73,9 +123,9 @@ export function MainLayout({ rol, nombreUsuario, children }) {
                     <button type="button" className="boton-salir" onClick={cerrarSesion}>
                         Cerrar sesión
                     </button>
-                    
+
                 </header>
-                    {/* Espacio para el contenido principal */}
+                {/* Espacio para el contenido principal */}
                 <main id="contenido" className="area-contenido" tabIndex={-1}>
                     {children}
                 </main>

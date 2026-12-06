@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { SolicitudReservaItem } from './SolicitudReservaItem';
 import { ESTADOS_RESERVA, listarReservas, responderSolicitud } from '../../services/reservaService';
 import './GestionReservas.css';
+import { MiniHorarioDia } from './MiniHorarioDia';
 
 const FILTROS = [
     { codigo: '', texto: 'Todas' },
@@ -22,6 +23,8 @@ function aSolicitud(reserva) {
         codigoEstado: reserva.res_estado,
         estado: ESTADOS_RESERVA[reserva.res_estado],
         mensajeRespuesta: reserva.res_mensaje_respuesta || '',
+        labId: reserva.lab_id,
+        horId: reserva.hor_id,
     };
 }
 
@@ -40,6 +43,8 @@ export function GestionReservas() {
     const [exito, setExito] = useState('');
     const [busqueda, setBusqueda] = useState('');
     const [cargando, setCargando] = useState(true);
+    const [seleccionadaId, setSeleccionadaId] = useState(null);
+    const [versionHorario, setVersionHorario] = useState(0);
 
     const cargarSolicitudes = useCallback(() => {
         setCargando(true);
@@ -72,6 +77,8 @@ export function GestionReservas() {
     const solicitudesVisibles = solicitudes.filter((s) =>
         normalizar(s.laboratorio).includes(normalizar(busqueda))
     );
+
+    const seleccionada = solicitudes.find((s) => s.id === seleccionadaId) ?? null;
 
     return (
         <div className="contenedor-gestion-reservas">
@@ -115,28 +122,34 @@ export function GestionReservas() {
                 {exito && <p className="mensaje-gestion mensaje-gestion-exito">{exito}</p>}
             </div>
 
-            <section aria-labelledby="titulo-lista-solicitudes" aria-busy={cargando}>
-                <h2 id="titulo-lista-solicitudes" className="solo-lectores">
-                    Lista de solicitudes ({solicitudesVisibles.length})
-                </h2>
+            <div className="reservas-dos-columnas">
+                <MiniHorarioDia solicitud={seleccionada} version={versionHorario} />
 
-                <div className="lista-solicitudes">
-                    {!cargando && solicitudesVisibles.length === 0 && (
-                        <p className="respuesta-registrada">
-                            {busqueda.trim()
-                                ? 'No hay solicitudes de ese laboratorio con este filtro.'
-                                : 'No hay solicitudes en este estado.'}
-                        </p>
-                    )}
-                    {solicitudesVisibles.map((solicitud) => (
-                        <SolicitudReservaItem
-                            key={solicitud.id}
-                            solicitud={solicitud}
-                            onResponder={handleResponderSolicitud}
-                        />
-                    ))}
-                </div>
-            </section>
+                <section aria-labelledby="titulo-lista-solicitudes" aria-busy={cargando}>
+                    <h2 id="titulo-lista-solicitudes" className="solo-lectores">
+                        Lista de solicitudes ({solicitudesVisibles.length})
+                    </h2>
+
+                    <div className="lista-solicitudes">
+                        {!cargando && solicitudesVisibles.length === 0 && (
+                            <p className="respuesta-registrada">
+                                {busqueda.trim()
+                                    ? 'No hay solicitudes de ese laboratorio con este filtro.'
+                                    : 'No hay solicitudes en este estado.'}
+                            </p>
+                        )}
+                        {solicitudesVisibles.map((solicitud) => (
+                            <SolicitudReservaItem
+                                key={solicitud.id}
+                                solicitud={solicitud}
+                                seleccionada={solicitud.id === seleccionadaId}
+                                onSeleccionar={() => setSeleccionadaId(solicitud.id)}
+                                onResponder={handleResponderSolicitud}
+                            />
+                        ))}
+                    </div>
+                </section>
+            </div>
         </div>
     );
 }
