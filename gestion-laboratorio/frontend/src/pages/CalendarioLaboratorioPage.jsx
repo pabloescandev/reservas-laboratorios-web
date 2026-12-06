@@ -2,9 +2,11 @@ import { MainLayout } from '../components/layout/MainLayout';
 import { CalendarioLaboratorio } from '../components/laboratorio/CalendarioLaboratorio';
 
 export function CalendarioLaboratorioPage({ rol, nombreUsuario }) {
+  const rolCalendario = rol === 'Estudiante' ? 'estudiante' : 'docente';
+
   return (
     <MainLayout rol={rol} nombreUsuario={nombreUsuario}>
-      <CalendarioLaboratorio />
+      <CalendarioLaboratorio rol={rolCalendario} />
     </MainLayout>
   );
 }

@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import { FormularioReservas } from '../docente/FormularioReservas';
 import './BarraAccionCalendario.css';
+import { FormularioReservaEstudiante } from '../estudiante/FormularioReservaEstudiante';
 // Agreguen aqui los formularios
 
 const CONFIG_ROL = {
@@ -80,9 +81,11 @@ export class BarraAccionCalendario extends Component {
 
         if (rol === 'estudiante') {
             return (
-                <p className="texto-secundario">
-                    Vista de estudiante pendiente de integración de tu compañero.
-                </p>
+                <FormularioReservaEstudiante
+                    laboratorio={laboratorio}
+                    franjaSenalada={franjaSenalada}
+                    onExito={this.manejarExito}
+                />
             );
         }
 
